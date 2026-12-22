@@ -29,7 +29,7 @@ function getInitialTimeLeft(targetIso: string) {
 
 export default function Slide2Countdown({
   targetDate,
-  photoUrl = '/images/og-wedding-cover.jpg',
+  photoUrl = '/images/og-mai-phuong-quoc-dai.jpg',
 }: Slide2CountdownProps) {
   // Ngày cưới theo thông tin thiệp: Chủ Nhật 10.01.2027 (giờ Việt Nam UTC+7)
   const finalTargetDate = targetDate || '2027-01-10T10:00:00+07:00';

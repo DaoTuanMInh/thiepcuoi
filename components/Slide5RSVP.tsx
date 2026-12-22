@@ -7,7 +7,6 @@ import {
   Copy,
   Check,
   Heart,
-  Sparkles,
   RotateCw,
 } from 'lucide-react';
 import { serifFont } from '@/lib/fonts';
@@ -478,12 +477,9 @@ export default function Slide5RSVP({
             </button>
 
             <div className="px-6 pt-6 pb-4 bg-gradient-to-b from-[#F5CEE0]/65 to-transparent text-center flex flex-col items-center">
-              <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#DF4C78] text-white shadow-md mb-1.5">
-                <Sparkles size={22} />
-              </div>
               <h3
                 style={{ fontFamily: "'Imperial Script', cursive" }}
-                className="font-script text-[40px] sm:text-[44px] text-[#9D2B4C] leading-[1.1]"
+                className="font-script text-[42px] sm:text-[46px] text-[#9D2B4C] leading-[1.1]"
               >
                 Hộp Mừng Cưới
               </h3>
@@ -520,9 +516,9 @@ export default function Slide5RSVP({
                     <div className="absolute bottom-1 left-1 w-3 h-3 border-b-2 border-l-2 border-[#DF4C78]" />
                     <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-[#DF4C78]" />
 
-                    <div className="relative w-[215px] h-[310px] sm:w-[230px] sm:h-[330px] overflow-hidden rounded-lg bg-white flex items-center justify-center">
+                    <div className="relative w-[215px] h-[215px] sm:w-[230px] sm:h-[230px] overflow-hidden rounded-lg bg-[#FFFAFC] flex items-center justify-center">
                       <Image
-                        src="/images/qr-nha-gai.png"
+                        src="/images/qr-nha-gai-rose.png"
                         alt="Mã QR mừng cưới Cô dâu Khúc Mai Phương"
                         fill
                         unoptimized

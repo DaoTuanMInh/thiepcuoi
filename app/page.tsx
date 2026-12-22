@@ -8,14 +8,15 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Thiệp Cưới Nhà Gái - Khúc Mai Phương & Vũ Quốc Đại',
     description:
-      'Trân trọng kính mời Quý khách tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi - Mai Phương & Quốc Đại tại Tư gia Nhà gái, Chủ Nhật 10.01.2027',
+      'Trân trọng kính mời Quý khách đến dự Buổi tiệc chung vui (17:00 Thứ Bảy 09.01.2027) và Lễ Vu Quy (09:30 Chủ Nhật 10.01.2027) của Mai Phương & Quốc Đại tại Tư gia Nhà gái',
     type: 'website',
     locale: 'vi_VN',
     images: [
       {
-        url: '/images/og-wedding-cover.jpg',
+        url: '/images/og-mai-phuong-quoc-dai.jpg',
         width: 1200,
         height: 630,
+        type: 'image/jpeg',
         alt: 'Thiệp Cưới Mai Phương & Quốc Đại - Nhà Gái',
       },
     ],
@@ -24,8 +25,8 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Thiệp Cưới Nhà Gái - Khúc Mai Phương & Vũ Quốc Đại',
     description:
-      'Trân trọng kính mời Quý khách tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi - Mai Phương & Quốc Đại tại Tư gia Nhà gái, Chủ Nhật 10.01.2027',
-    images: ['/images/og-wedding-cover.jpg'],
+      'Trân trọng kính mời Quý khách đến dự Buổi tiệc chung vui (17:00 Thứ Bảy 09.01.2027) và Lễ Vu Quy (09:30 Chủ Nhật 10.01.2027) của Mai Phương & Quốc Đại tại Tư gia Nhà gái',
+    images: ['/images/og-mai-phuong-quoc-dai.jpg'],
   },
 };
 

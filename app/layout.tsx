@@ -21,9 +21,10 @@ export const metadata: Metadata = {
     locale: "vi_VN",
     images: [
       {
-        url: "/images/og-wedding-cover.jpg",
+        url: "/images/og-mai-phuong-quoc-dai.jpg",
         width: 1200,
         height: 630,
+        type: "image/jpeg",
         alt: "Thiệp Cưới Mai Phương & Quốc Đại",
       },
     ],
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Thiệp Cưới Mai Phương & Quốc Đại",
     description: "Thiệp cưới trực tuyến - Khúc Mai Phương & Vũ Quốc Đại - Chủ Nhật 10.01.2027",
-    images: ["/images/og-wedding-cover.jpg"],
+    images: ["/images/og-mai-phuong-quoc-dai.jpg"],
   },
 };
 
