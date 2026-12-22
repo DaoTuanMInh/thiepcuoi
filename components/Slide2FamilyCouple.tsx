@@ -38,14 +38,12 @@ export default function Slide2FamilyCouple({
     heading: 'NHÀ GÁI',
     father: 'BỐ KHÚC MINH VƯƠNG',
     mother: 'MẸ NGUYỄN THỊ THU HƯƠNG',
-    city: 'Quảng Ninh',
   };
 
   const groomFamily = {
     heading: 'NHÀ TRAI',
     father: 'BỐ VŨ VĂN QUÂN',
     mother: 'MẸ PHẠM THỊ DƯƠNG',
-    city: 'Quảng Ninh',
   };
 
   const brideCard = {
@@ -121,11 +119,6 @@ export default function Slide2FamilyCouple({
             >
               {leftFamily.mother}
             </p>
-            <p
-              className={`${serifFont.className} text-[12px] sm:text-[13px] text-[#9A4863] mt-1 font-normal`}
-            >
-              {leftFamily.city}
-            </p>
           </div>
 
           <div
@@ -152,11 +145,6 @@ export default function Slide2FamilyCouple({
               className={`${serifFont.className} text-[10.5px] min-[390px]:text-[11.5px] sm:text-[12.5px] uppercase tracking-[0.01em] text-[#9A4863] leading-[1.65] font-normal whitespace-nowrap`}
             >
               {rightFamily.mother}
-            </p>
-            <p
-              className={`${serifFont.className} text-[12px] sm:text-[13px] text-[#9A4863] mt-1 font-normal`}
-            >
-              {rightFamily.city}
             </p>
           </div>
         </div>
