@@ -1,16 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { scriptFont, serifFont } from "@/lib/fonts";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
   ? process.env.NEXT_PUBLIC_SITE_URL
@@ -22,11 +12,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Thiệp Cưới Xuân Tùng & Thuý Hiền",
-  description: "Thiệp cưới trực tuyến - Phạm Xuân Tùng & Nguyễn Thuý Hiền",
+  title: "Thiệp Cưới Mai Phương & Quốc Đại",
+  description: "Thiệp cưới trực tuyến - Khúc Mai Phương & Vũ Quốc Đại - Chủ Nhật 10.01.2027",
   openGraph: {
-    title: "Thiệp Cưới Xuân Tùng & Thuý Hiền",
-    description: "Thiệp cưới trực tuyến - Phạm Xuân Tùng & Nguyễn Thuý Hiền",
+    title: "Thiệp Cưới Mai Phương & Quốc Đại",
+    description: "Thiệp cưới trực tuyến - Khúc Mai Phương & Vũ Quốc Đại - Chủ Nhật 10.01.2027",
     type: "website",
     locale: "vi_VN",
     images: [
@@ -34,14 +24,14 @@ export const metadata: Metadata = {
         url: "/images/og-wedding-cover.jpg",
         width: 1200,
         height: 630,
-        alt: "Thiệp Cưới Xuân Tùng & Thuý Hiền",
+        alt: "Thiệp Cưới Mai Phương & Quốc Đại",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Thiệp Cưới Xuân Tùng & Thuý Hiền",
-    description: "Thiệp cưới trực tuyến - Phạm Xuân Tùng & Nguyễn Thuý Hiền",
+    title: "Thiệp Cưới Mai Phương & Quốc Đại",
+    description: "Thiệp cưới trực tuyến - Khúc Mai Phương & Vũ Quốc Đại - Chủ Nhật 10.01.2027",
     images: ["/images/og-wedding-cover.jpg"],
   },
 };
@@ -55,9 +45,15 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${scriptFont.variable} ${serifFont.variable} h-full antialiased`}
     >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Imperial+Script&family=Luxurious+Script&family=Pinyon+Script&display=swap"
+          rel="stylesheet"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -111,7 +107,9 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body suppressHydrationWarning className="min-h-full flex flex-col">{children}</body>
+      <body suppressHydrationWarning className="min-h-full flex flex-col bg-[#FEDBE7] text-[#9D2B4C]">
+        {children}
+      </body>
     </html>
   );
 }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Disc, VolumeX } from 'lucide-react';
+import { serifFont } from '@/lib/fonts';
 
 interface BackgroundMusicProps {
   audioUrl?: string;
@@ -9,15 +10,14 @@ interface BackgroundMusicProps {
 }
 
 export default function BackgroundMusic({
-  audioUrl = '/music/ngay-dau-tien.mp3',
-  songTitle = 'Ngày Đầu Tiên',
+  audioUrl = '/music/beautiful-in-white.mp3',
+  songTitle = 'Beautiful In White',
 }: BackgroundMusicProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Smooth fade-in volume to avoid jarring audio starts
   const playWithFadeIn = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -47,7 +47,6 @@ export default function BackgroundMusic({
           }, 80);
         })
         .catch((err) => {
-          // Browser prevented autoplay before user gesture
           console.log('Autoplay prevented by browser:', err);
           setIsPlaying(false);
         });
@@ -65,16 +64,7 @@ export default function BackgroundMusic({
     setIsPlaying(false);
   }, []);
 
-  // 1. Tự động phát khi khách ấn mở cánh cổng sáp Song Hỷ (WaxSealGate)
   useEffect(() => {
-    const handleGateOpen = () => {
-      setHasInteracted(true);
-      playWithFadeIn();
-    };
-
-    window.addEventListener('wedding-gate-opening', handleGateOpen);
-
-    // 2. Fallback: Nếu cổng đã mở sẵn hoặc khách chạm vào bất kỳ đâu trên màn hình
     const handleFirstGesture = () => {
       if (!hasInteracted && audioRef.current && audioRef.current.paused) {
         setHasInteracted(true);
@@ -86,14 +76,12 @@ export default function BackgroundMusic({
     window.addEventListener('touchstart', handleFirstGesture, { once: true, passive: true });
 
     return () => {
-      window.removeEventListener('wedding-gate-opening', handleGateOpen);
       window.removeEventListener('click', handleFirstGesture);
       window.removeEventListener('touchstart', handleFirstGesture);
       if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
     };
   }, [hasInteracted, playWithFadeIn]);
 
-  // Toggle bật / tắt nhạc khi người dùng nhấn vào nút góc trên bên trái
   const togglePlay = () => {
     setHasInteracted(true);
     if (isPlaying) {
@@ -105,7 +93,6 @@ export default function BackgroundMusic({
 
   return (
     <>
-      {/* Thẻ audio phát nhạc Ngày Đầu Tiên */}
       <audio
         ref={audioRef}
         src={audioUrl}
@@ -115,7 +102,6 @@ export default function BackgroundMusic({
         onPause={() => setIsPlaying(false)}
       />
 
-      {/* CSS Keyframes cho đĩa xoay và thanh sóng nhạc */}
       <style jsx global>{`
         @keyframes discRotate {
           from {
@@ -143,58 +129,54 @@ export default function BackgroundMusic({
         }
       `}</style>
 
-      {/* Vị trí góc trên cùng bên trái (fixed top-left) */}
       <div className="fixed top-3.5 left-3.5 sm:top-5 sm:left-5 z-50 select-none animate-in fade-in duration-500">
         <button
           id="wedding-music-btn"
           type="button"
           onClick={togglePlay}
           aria-label={isPlaying ? 'Tạm dừng nhạc cưới' : 'Bật nhạc cưới'}
-          className="group flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-[#FFFAF4]/90 hover:bg-[#FFFAF4] text-[#AC4558] border border-[#AC4558]/35 shadow-[0_4px_18px_rgba(172,69,88,0.25)] backdrop-blur-md active:scale-95 transition-all cursor-pointer"
+          className={`${serifFont.className} group flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-[#FFF5F8]/92 hover:bg-[#FFF5F8] text-[#9D2B4C] border border-[#9D2B4C]/30 shadow-[0_4px_18px_rgba(157,43,76,0.2)] backdrop-blur-md active:scale-95 transition-all cursor-pointer`}
         >
-          {/* Đĩa nhạc xoay tròn hoặc icon trạng thái */}
           <div className="relative flex items-center justify-center">
             {isPlaying ? (
               <Disc
                 size={16}
                 style={{ animation: 'discRotate 3.6s linear infinite' }}
-                className="text-[#AC4558]"
+                className="text-[#9D2B4C]"
               />
             ) : (
-              <VolumeX size={16} className="text-[#888888]" />
+              <VolumeX size={16} className="text-[#9A4863]" />
             )}
           </div>
 
-          {/* Cột sóng nhạc Equalizer 4 thanh nhún nhảy theo giai điệu */}
           {isPlaying ? (
             <div className="flex items-end gap-[2px] h-[16px] px-0.5">
               <span
                 style={{ animation: 'eqWave1 0.65s ease-in-out infinite' }}
-                className="w-[2.5px] bg-[#AC4558] rounded-full inline-block"
+                className="w-[2.5px] bg-[#9D2B4C] rounded-full inline-block"
               />
               <span
                 style={{ animation: 'eqWave2 0.85s ease-in-out infinite 0.15s' }}
-                className="w-[2.5px] bg-[#C59B27] rounded-full inline-block"
+                className="w-[2.5px] bg-[#D96E92] rounded-full inline-block"
               />
               <span
                 style={{ animation: 'eqWave3 0.75s ease-in-out infinite 0.3s' }}
-                className="w-[2.5px] bg-[#AC4558] rounded-full inline-block"
+                className="w-[2.5px] bg-[#9D2B4C] rounded-full inline-block"
               />
               <span
                 style={{ animation: 'eqWave4 0.95s ease-in-out infinite 0.45s' }}
-                className="w-[2.5px] bg-[#C59B27] rounded-full inline-block"
+                className="w-[2.5px] bg-[#D96E92] rounded-full inline-block"
               />
             </div>
           ) : (
             <div className="flex items-center gap-[2px] h-[16px] px-0.5">
-              <span className="w-[2.5px] h-[3px] bg-stone-400 rounded-full inline-block" />
-              <span className="w-[2.5px] h-[3px] bg-stone-400 rounded-full inline-block" />
-              <span className="w-[2.5px] h-[3px] bg-stone-400 rounded-full inline-block" />
-              <span className="w-[2.5px] h-[3px] bg-stone-400 rounded-full inline-block" />
+              <span className="w-[2.5px] h-[3px] bg-[#D29BB0] rounded-full inline-block" />
+              <span className="w-[2.5px] h-[3px] bg-[#D29BB0] rounded-full inline-block" />
+              <span className="w-[2.5px] h-[3px] bg-[#D29BB0] rounded-full inline-block" />
+              <span className="w-[2.5px] h-[3px] bg-[#D29BB0] rounded-full inline-block" />
             </div>
           )}
 
-          {/* Nhãn chữ tên bài hát / trạng thái */}
           <span className="text-[11.5px] sm:text-[12.5px] font-semibold tracking-tight whitespace-nowrap">
             {isPlaying ? songTitle : 'Bật nhạc'}
           </span>
@@ -203,4 +185,3 @@ export default function BackgroundMusic({
     </>
   );
 }
-

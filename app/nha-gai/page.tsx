@@ -2,13 +2,13 @@ import { Metadata } from 'next';
 import WeddingExperience from '@/components/WeddingExperience';
 
 export const metadata: Metadata = {
-  title: 'Thiệp Cưới Nhà Gái - Nguyễn Thuý Hiền & Phạm Xuân Tùng',
+  title: 'Thiệp Cưới Nhà Gái - Khúc Mai Phương & Vũ Quốc Đại',
   description:
-    'Trân trọng kính mời Quý khách đến dự Lễ Thành Hôn của Thuý Hiền & Xuân Tùng tại Nhà văn hoá Khu Yên Lãng 2 lúc 9:30, Chủ Nhật 29.11.2026',
+    'Trân trọng kính mời Quý khách đến dự Buổi tiệc chung vui (17:00 Thứ Bảy 09.01.2027) và Lễ Vu Quy (09:30 Chủ Nhật 10.01.2027) của Mai Phương & Quốc Đại tại Tư gia Nhà gái',
   openGraph: {
-    title: 'Thiệp Cưới Nhà Gái - Nguyễn Thuý Hiền & Phạm Xuân Tùng',
+    title: 'Thiệp Cưới Nhà Gái - Khúc Mai Phương & Vũ Quốc Đại',
     description:
-      'Trân trọng kính mời Quý khách đến dự Lễ Thành Hôn của Thuý Hiền & Xuân Tùng tại Nhà văn hoá Khu Yên Lãng 2 lúc 9:30, Chủ Nhật 29.11.2026',
+      'Trân trọng kính mời Quý khách tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi - Mai Phương & Quốc Đại tại Tư gia Nhà gái, Chủ Nhật 10.01.2027',
     type: 'website',
     locale: 'vi_VN',
     images: [
@@ -16,15 +16,15 @@ export const metadata: Metadata = {
         url: '/images/og-wedding-cover.jpg',
         width: 1200,
         height: 630,
-        alt: 'Thiệp Cưới Thuý Hiền & Xuân Tùng - Nhà Gái',
+        alt: 'Thiệp Cưới Mai Phương & Quốc Đại - Nhà Gái',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Thiệp Cưới Nhà Gái - Nguyễn Thuý Hiền & Phạm Xuân Tùng',
+    title: 'Thiệp Cưới Nhà Gái - Khúc Mai Phương & Vũ Quốc Đại',
     description:
-      'Trân trọng kính mời Quý khách đến dự Lễ Thành Hôn của Thuý Hiền & Xuân Tùng tại Nhà văn hoá Khu Yên Lãng 2 lúc 9:30, Chủ Nhật 29.11.2026',
+      'Trân trọng kính mời Quý khách tới dự bữa cơm thân mật chung vui cùng gia đình chúng tôi - Mai Phương & Quốc Đại tại Tư gia Nhà gái, Chủ Nhật 10.01.2027',
     images: ['/images/og-wedding-cover.jpg'],
   },
 };

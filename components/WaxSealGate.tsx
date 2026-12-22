@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { serifFont } from '@/lib/fonts';
 
 interface WaxSealGateProps {
   onOpen?: () => void;
@@ -46,7 +47,6 @@ export default function WaxSealGate({
 
   // Keep body overflow hidden during the ENTIRE animation and ensure page starts firmly at top on reload
   useEffect(() => {
-    // 1. Force browser scrollRestoration to manual
     if (typeof window !== 'undefined') {
       if ('scrollRestoration' in window.history) {
         window.history.scrollRestoration = 'manual';
@@ -58,7 +58,6 @@ export default function WaxSealGate({
 
     document.body.style.overflow = 'hidden';
 
-    // 2. Firmly pin scroll to top across initial paint frames to counteract delayed browser auto-scroll restoration
     const pinTop = () => {
       window.scrollTo(0, 0);
       if (document.documentElement) document.documentElement.scrollTop = 0;
@@ -89,15 +88,14 @@ export default function WaxSealGate({
       }`}
       aria-label="Cánh cửa mở thiệp cưới"
     >
-      {/* ======================================================== */}
-      {/* CÁNH CỬA BÊN TRÁI - Dạt sang trái từ từ, mở chậm dần */}
-      {/* ======================================================== */}
+      {/* CÁNH CỬA BÊN TRÁI - Tone hồng phấn hoa mộc lan */}
       <div
         style={{
-          backgroundImage: "url('/images/door_fabric_seamless.png')",
+          backgroundImage:
+            "linear-gradient(180deg, rgba(247, 214, 227, 0.88) 0%, rgba(236, 179, 200, 0.86) 50%, rgba(226, 156, 182, 0.88) 100%), url('/images/door_fabric_seamless.png')",
           backgroundRepeat: 'repeat',
-          backgroundSize: '360px auto',
-          backgroundColor: '#AF5364',
+          backgroundSize: 'cover, 360px auto',
+          backgroundColor: '#E8AFC4',
           transform: isOpen ? 'translate3d(-100%, 0, 0)' : 'translate3d(0, 0, 0)',
           WebkitTransform: isOpen ? 'translate3d(-100%, 0, 0)' : 'translate3d(0, 0, 0)',
           transition: 'transform 3500ms cubic-bezier(0.35, 0.05, 0.15, 1)',
@@ -105,18 +103,17 @@ export default function WaxSealGate({
           backfaceVisibility: 'hidden',
           WebkitBackfaceVisibility: 'hidden',
         }}
-        className="absolute top-0 bottom-0 left-0 w-1/2 h-full shadow-[inset_-8px_0_18px_rgba(0,0,0,0.18)] border-r border-white/10 z-10"
+        className="absolute top-0 bottom-0 left-0 w-1/2 h-full shadow-[inset_-8px_0_18px_rgba(157,43,76,0.16)] border-r border-[#FFF5F8]/50 z-10"
       />
 
-      {/* ======================================================== */}
       {/* CÁNH CỬA BÊN PHẢI - Mang theo con dấu dạt sang phải chậm dần */}
-      {/* ======================================================== */}
       <div
         style={{
-          backgroundImage: "url('/images/door_fabric_seamless.png')",
+          backgroundImage:
+            "linear-gradient(180deg, rgba(247, 214, 227, 0.88) 0%, rgba(236, 179, 200, 0.86) 50%, rgba(226, 156, 182, 0.88) 100%), url('/images/door_fabric_seamless.png')",
           backgroundRepeat: 'repeat',
-          backgroundSize: '360px auto',
-          backgroundColor: '#AF5364',
+          backgroundSize: 'cover, 360px auto',
+          backgroundColor: '#E8AFC4',
           transform: isOpen ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)',
           WebkitTransform: isOpen ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)',
           transition: 'transform 3500ms cubic-bezier(0.35, 0.05, 0.15, 1)',
@@ -124,13 +121,11 @@ export default function WaxSealGate({
           backfaceVisibility: 'hidden',
           WebkitBackfaceVisibility: 'hidden',
         }}
-        className="absolute top-0 bottom-0 right-0 w-1/2 h-full shadow-[inset_8px_0_18px_rgba(0,0,0,0.18)] border-l border-white/10 z-20 flex items-center"
+        className="absolute top-0 bottom-0 right-0 w-1/2 h-full shadow-[inset_8px_0_18px_rgba(157,43,76,0.16)] border-l border-[#FFF5F8]/50 z-20 flex items-center"
       >
-        {/* Con dấu Song Hỷ đính chặt vào cánh cửa bên phải (không tan biến, trượt theo cánh phải) */}
-        <div
-          className="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex flex-col items-center"
-        >
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/95 p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.5)] transition-transform duration-700 hover:scale-105 animate-[pulse_3s_ease-in-out_infinite]">
+        {/* Con dấu Song Hỷ đính chặt vào cánh cửa bên phải */}
+        <div className="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex flex-col items-center">
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#FFF6F9]/95 border-2 border-[#E5B2C5] p-1.5 shadow-[0_8px_28px_rgba(157,43,76,0.35)] transition-transform duration-700 hover:scale-105 animate-[pulse_3s_ease-in-out_infinite]">
             <Image
               src="/images/song_hy_seal.png"
               alt="Con dấu Song Hỷ"
@@ -144,7 +139,9 @@ export default function WaxSealGate({
 
           {/* Dòng chữ mời mở thiệp dưới con dấu */}
           {!isOpen && (
-            <div className="mt-4 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white text-[12px] sm:text-[13px] font-medium tracking-wider whitespace-nowrap shadow-lg animate-pulse flex items-center gap-1.5">
+            <div
+              className={`${serifFont.className} mt-4 px-4 py-1.5 rounded-full bg-[#9D2B4C]/85 backdrop-blur-md border border-[#FFF5F8]/45 text-[#FFF5F8] text-[12px] sm:text-[13px] font-medium tracking-wider whitespace-nowrap shadow-lg animate-pulse flex items-center gap-1.5`}
+            >
               <span>Chạm vào con dấu để mở thiệp</span>
             </div>
           )}

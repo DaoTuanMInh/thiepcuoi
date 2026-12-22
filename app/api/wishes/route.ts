@@ -51,6 +51,7 @@ export async function GET(req: Request) {
     const formatted = dbWishes.map((w) => ({
       _id: w._id.toString(),
       name: w.name,
+      relation: w.relation || '',
       message: w.message || '',
       attendance: w.attendance || 'Xác nhận tham dự',
       side: w.side || 'both',
@@ -86,7 +87,7 @@ export async function POST(req: Request) {
   await connection();
   try {
     const body = await req.json();
-    const { name, message, attendance, side } = body;
+    const { name, relation, message, attendance, side } = body;
 
     if (!name || !name.trim()) {
       return NextResponse.json(
@@ -97,6 +98,7 @@ export async function POST(req: Request) {
 
     const newWish = {
       name: name.trim(),
+      relation: (relation || '').trim(),
       message: (message || '').trim(),
       attendance: attendance || 'Xác nhận tham dự',
       side: side || 'both',

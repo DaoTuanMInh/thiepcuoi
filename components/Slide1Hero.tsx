@@ -2,67 +2,40 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { Cormorant_Infant, Pinyon_Script } from 'next/font/google';
-
-const cormorantInfant = Cormorant_Infant({
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  subsets: ['latin', 'vietnamese'],
-});
-
-const pinyonScript = Pinyon_Script({
-  weight: '400',
-  subsets: ['latin', 'vietnamese'],
-});
+import { scriptFont, serifFont } from '@/lib/fonts';
+import { ScriptTextCleanQ } from '@/components/ScriptTextCleanQ';
 
 interface Slide1HeroProps {
+  side?: 'nha-trai' | 'nha-gai';
   guestName?: string;
 }
 
-export default function Slide1Hero({ guestName }: Slide1HeroProps) {
-  const [mounted, setMounted] = useState(false);
-  const [namesVisible, setNamesVisible] = useState(false);
+export default function Slide1Hero({
+  side = 'nha-gai',
+}: Slide1HeroProps) {
+  const [entered, setEntered] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const gateOpenedRef = useRef(false);
 
+  const firstName = side === 'nha-trai' ? 'Quốc Đại' : 'Mai Phương';
+  const secondName = side === 'nha-trai' ? 'Mai Phương' : 'Quốc Đại';
+
+  // Kích hoạt ngay chuỗi hiệu ứng khi vừa mở thiệp
   useEffect(() => {
-    setMounted(true);
-
-    // If gate was already opened in this session
-    if (typeof window !== 'undefined' && (window as any).__weddingGateOpened) {
-      gateOpenedRef.current = true;
-      setNamesVisible(true);
-      return;
-    }
-
-    // STRICT: Only animate WHEN the user taps to open the gate
-    const handleGateOpening = () => {
-      gateOpenedRef.current = true;
-      // Wait 380ms as the curtains part to reveal the velvet heart, then start sliding up!
-      setTimeout(() => {
-        setNamesVisible(true);
-      }, 380);
-    };
-
-    const handleGateRemoved = () => {
-      gateOpenedRef.current = true;
-      setNamesVisible(true);
-    };
-
-    if (typeof window !== 'undefined') {
-      window.addEventListener('wedding-gate-opening', handleGateOpening);
-      window.addEventListener('wedding-gate-removed', handleGateRemoved);
-    }
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setEntered(true);
+      });
+    });
 
     return () => {
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('wedding-gate-opening', handleGateOpening);
-        window.removeEventListener('wedding-gate-removed', handleGateRemoved);
-      }
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
     };
   }, []);
 
-  // Re-trigger animation when the user scrolls back into Slide 1 (ONLY after gate has opened!)
+  // Phát lại hiệu ứng mượt mà nếu khách cuộn xuống xa rồi cuộn ngược về đầu thiệp
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -70,18 +43,14 @@ export default function Slide1Hero({ guestName }: Slide1HeroProps) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          // STRICT: Do NOT trigger while the gate is still closed before user touches it!
-          if (!gateOpenedRef.current) return;
-
           if (entry.isIntersecting) {
-            setNamesVisible(true);
-          } else if (entry.boundingClientRect.top > 120) {
-            // Reset state when user scrolls down away from Slide 1 so scrolling back replays it
-            setNamesVisible(false);
+            setEntered(true);
+          } else if (entry.boundingClientRect.bottom < -120) {
+            setEntered(false);
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.1 }
     );
 
     observer.observe(el);
@@ -91,81 +60,228 @@ export default function Slide1Hero({ guestName }: Slide1HeroProps) {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full flex flex-col items-center justify-center bg-[#FFFAF4] pt-2 pb-0 select-none overflow-x-hidden"
+      className="relative w-full flex flex-col items-center justify-center bg-[#FEDBE7] pt-0 pb-0 select-none overflow-x-hidden"
     >
-      {/* Slide Container: Perfectly sized and centered for mobile & desktop */}
-      <div
-        className={`relative w-full max-w-[450px] mx-auto transition-all duration-1000 ease-out ${
-          mounted ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-3 scale-[0.99]'
-        }`}
-      >
-        {/* Main Artwork: Toned wedding envelope with ruffled velvet heart and flowers */}
-        <div className="relative w-full aspect-[682/1024] bg-[#FFFAF4] overflow-hidden">
+      <div className="relative w-full max-w-[450px] mx-auto">
+        <div className="relative w-full aspect-[9/16] min-h-[670px] sm:min-h-[740px] bg-[#FEDBE7] overflow-hidden flex flex-col items-center justify-center">
+          {/* 1. Nền giấy màu nước hồng pastel gốc + lớp phủ nhẹ hòa vào #FEDBE7 */}
           <Image
-            src="/images/wedding-card-velvet-clean.png"
-            alt="Thiệp cưới Xuân Tùng & Thuý Hiền"
+            src="/images/slide1-paper-bg.jpg"
+            alt=""
+            aria-hidden="true"
             fill
             priority
             unoptimized
             sizes="(max-width: 480px) 100vw, 450px"
-            className="object-contain w-full h-full"
+            className="object-cover object-center w-full h-full pointer-events-none"
           />
+          <div className="absolute inset-0 bg-[#FEDBE7]/40 pointer-events-none" />
 
-          {/* Couple Names on Velvet Heart with prominent slide-up from bottom animation */}
-          <div className="absolute top-[70.2%] left-0 right-0 -translate-y-1/2 flex flex-col items-center justify-center text-center pointer-events-none z-10 px-4">
-            {/* Line 1: Chú rể Xuân Tùng */}
+          {/* 2. Cụm hoa mộc lan gốc phía TRÊN - đẩy từ trên xuống */}
+          <div
+            style={{
+              opacity: entered ? 1 : 0,
+              transform: entered
+                ? 'translate3d(0, 0, 0) scale(1)'
+                : 'translate3d(0, -105%, 0) scale(1.05)',
+              transition:
+                'transform 1400ms cubic-bezier(0.16, 1, 0.3, 1) 60ms, opacity 900ms ease-out 60ms',
+              willChange: 'transform, opacity',
+            }}
+            className="absolute top-0 inset-x-0 z-10 pointer-events-none"
+          >
             <div
+              style={{ aspectRatio: '756 / 310' }}
+              className={`relative w-full ${
+                entered ? 'animate-floral-float-top' : ''
+              }`}
+            >
+              <Image
+                src="/images/slide1-flowers-top.png"
+                alt="Hoa mộc lan hồng viền trên"
+                fill
+                priority
+                unoptimized
+                sizes="(max-width: 480px) 100vw, 450px"
+                className="object-cover object-top w-full h-full"
+              />
+            </div>
+          </div>
+
+          {/* 3. Cụm hoa mộc lan gốc phía DƯỚI - đẩy từ dưới lên */}
+          <div
+            style={{
+              opacity: entered ? 1 : 0,
+              transform: entered
+                ? 'translate3d(0, 0, 0) scale(1)'
+                : 'translate3d(0, 105%, 0) scale(1.05)',
+              transition:
+                'transform 1450ms cubic-bezier(0.16, 1, 0.3, 1) 100ms, opacity 950ms ease-out 100ms',
+              willChange: 'transform, opacity',
+            }}
+            className="absolute bottom-0 inset-x-0 z-10 pointer-events-none"
+          >
+            <div
+              style={{ aspectRatio: '756 / 410' }}
+              className={`relative w-full ${
+                entered ? 'animate-floral-float-bottom' : ''
+              }`}
+            >
+              <Image
+                src="/images/slide1-flowers-bottom.png"
+                alt="Hoa mộc lan hồng viền dưới"
+                fill
+                priority
+                unoptimized
+                sizes="(max-width: 480px) 100vw, 450px"
+                className="object-cover object-bottom w-full h-full"
+              />
+            </div>
+          </div>
+
+          {/* 4A. Cánh hoa mộc lan gốc BÊN TRÁI - bung mở từ giữa sang trái */}
+          <div
+            style={{
+              opacity: entered ? 1 : 0,
+              transform: entered
+                ? 'translate3d(0, 0, 0) scale(1) rotate(0deg)'
+                : 'translate3d(125%, 0, 0) scale(0.72) rotate(14deg)',
+              transition:
+                'transform 1550ms cubic-bezier(0.16, 1, 0.3, 1) 120ms, opacity 950ms ease-out 100ms',
+              willChange: 'transform, opacity',
+            }}
+            className="absolute left-0 top-[25%] w-[29%] z-10 pointer-events-none"
+          >
+            <div
+              style={{ aspectRatio: '220 / 560' }}
+              className={`relative w-full ${
+                entered ? 'animate-floral-sway-left' : ''
+              }`}
+            >
+              <Image
+                src="/images/slide1-petals-left-v2.png"
+                alt="Cánh hoa mộc lan bên trái"
+                fill
+                priority
+                unoptimized
+                sizes="140px"
+                className="object-contain object-left w-full h-full"
+              />
+            </div>
+          </div>
+
+          {/* 4B. Cánh hoa mộc lan gốc BÊN PHẢI - bung mở từ giữa sang phải */}
+          <div
+            style={{
+              opacity: entered ? 1 : 0,
+              transform: entered
+                ? 'translate3d(0, 0, 0) scale(1) rotate(0deg)'
+                : 'translate3d(-125%, 0, 0) scale(0.72) rotate(-14deg)',
+              transition:
+                'transform 1550ms cubic-bezier(0.16, 1, 0.3, 1) 120ms, opacity 950ms ease-out 100ms',
+              willChange: 'transform, opacity',
+            }}
+            className="absolute right-0 top-[25%] w-[29%] z-10 pointer-events-none"
+          >
+            <div
+              style={{ aspectRatio: '220 / 560' }}
+              className={`relative w-full ${
+                entered ? 'animate-floral-sway-right' : ''
+              }`}
+            >
+              <Image
+                src="/images/slide1-petals-right-v2.png"
+                alt="Cánh hoa mộc lan bên phải"
+                fill
+                priority
+                unoptimized
+                sizes="140px"
+                className="object-contain object-right w-full h-full"
+              />
+            </div>
+          </div>
+
+          {/* Lớp chuyển mượt cực nhẹ ở cạnh đáy để hòa liền vào nền #FEDBE7 bên dưới */}
+          <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#FEDBE7] via-[#FEDBE7]/45 to-transparent pointer-events-none z-10" />
+
+          {/* 5. Khối chữ chính giữa theo đúng thứ tự hiệu ứng */}
+          <div className="relative z-20 w-full px-6 -mt-8 flex flex-col items-center justify-center text-center">
+            {/* Dòng 1: Save The Date - trượt từ TRÊN XUỐNG */}
+            <h1
               style={{
-                opacity: namesVisible ? 1 : 0,
-                transform: namesVisible
+                opacity: entered ? 1 : 0,
+                transform: entered
                   ? 'translate3d(0, 0, 0)'
-                  : 'translate3d(0, 50px, 0)',
-                filter: namesVisible ? 'blur(0px)' : 'blur(5px)',
+                  : 'translate3d(0, -52px, 0)',
+                filter: entered ? 'blur(0px)' : 'blur(4px)',
                 transition:
-                  'opacity 1100ms ease-out 60ms, transform 1250ms cubic-bezier(0.16, 1, 0.3, 1) 60ms, filter 1000ms ease-out 60ms',
-                textShadow:
-                  '0 2px 10px rgba(45, 8, 16, 0.85), 0 1px 4px rgba(0, 0, 0, 0.7)',
+                  'opacity 1000ms ease-out 240ms, transform 1200ms cubic-bezier(0.16, 1, 0.3, 1) 240ms, filter 900ms ease-out 240ms',
                 willChange: 'transform, opacity, filter',
               }}
-              className={`${pinyonScript.className} text-white text-[30px] min-[390px]:text-[34px] sm:text-[37px] leading-[1.12] tracking-[0.01em] select-none`}
+              className={`font-script ${scriptFont.className} text-[#9D2B4C] text-[52px] min-[390px]:text-[58px] sm:text-[64px] font-normal leading-[1.12] tracking-[0.01em]`}
             >
-              Xuân Tùng
+              Save The Date
+            </h1>
+
+            {/* Dòng 2: for the wedding of - trượt từ TRÊN XUỐNG */}
+            <p
+              style={{
+                opacity: entered ? 1 : 0,
+                transform: entered
+                  ? 'translate3d(0, 0, 0)'
+                  : 'translate3d(0, -38px, 0)',
+                filter: entered ? 'blur(0px)' : 'blur(3px)',
+                transition:
+                  'opacity 950ms ease-out 380ms, transform 1150ms cubic-bezier(0.16, 1, 0.3, 1) 380ms, filter 850ms ease-out 380ms',
+                willChange: 'transform, opacity, filter',
+              }}
+              className={`${serifFont.className} text-[#9A4863] text-[16px] min-[390px]:text-[17.5px] sm:text-[18.5px] font-normal tracking-[0.04em] mt-4 sm:mt-5`}
+            >
+              for the wedding of
+            </p>
+
+            {/* Tên Cô Dâu & Chú Rể: ZOOM TỪ GIỮA RA theo đúng class .wedding-name */}
+            <div
+              style={{
+                opacity: entered ? 1 : 0,
+                transform: entered ? 'scale(1)' : 'scale(0.42)',
+                filter: entered ? 'blur(0px)' : 'blur(6px)',
+                transformOrigin: 'center center',
+                transition:
+                  'opacity 1050ms ease-out 480ms, transform 1300ms cubic-bezier(0.22, 1.18, 0.36, 1) 480ms, filter 950ms ease-out 480ms',
+                willChange: 'transform, opacity, filter',
+              }}
+              className={`wedding-name ${scriptFont.className} text-[#9D2B4C] mt-6 sm:mt-7 flex flex-col items-center`}
+            >
+              <div className="whitespace-nowrap">
+                <ScriptTextCleanQ text={firstName} />
+              </div>
+              <div style={{ fontSize: '0.55em', lineHeight: 0.9 }}>and</div>
+              <div className="whitespace-nowrap">
+                <ScriptTextCleanQ text={secondName} />
+              </div>
             </div>
 
-            {/* Line 2: Cô dâu Thuý Hiền */}
+            {/* Ngày cưới 10.01.2027 - trượt từ DƯỚI LÊN */}
             <div
               style={{
-                opacity: namesVisible ? 1 : 0,
-                transform: namesVisible
+                opacity: entered ? 1 : 0,
+                transform: entered
                   ? 'translate3d(0, 0, 0)'
-                  : 'translate3d(0, 50px, 0)',
-                filter: namesVisible ? 'blur(0px)' : 'blur(5px)',
+                  : 'translate3d(0, 54px, 0)',
+                filter: entered ? 'blur(0px)' : 'blur(3px)',
                 transition:
-                  'opacity 1100ms ease-out 240ms, transform 1250ms cubic-bezier(0.16, 1, 0.3, 1) 240ms, filter 1000ms ease-out 240ms',
-                textShadow:
-                  '0 2px 10px rgba(45, 8, 16, 0.85), 0 1px 4px rgba(0, 0, 0, 0.7)',
+                  'opacity 1000ms ease-out 760ms, transform 1200ms cubic-bezier(0.16, 1, 0.3, 1) 760ms, filter 900ms ease-out 760ms',
                 willChange: 'transform, opacity, filter',
+                fontVariantNumeric: 'lining-nums tabular-nums',
               }}
-              className={`${pinyonScript.className} text-white text-[30px] min-[390px]:text-[34px] sm:text-[37px] leading-[1.12] tracking-[0.01em] select-none`}
+              className={`${serifFont.className} text-[#9A4863] text-[18px] min-[390px]:text-[19.5px] sm:text-[21px] font-normal tracking-[0.14em] mt-7 sm:mt-8`}
             >
-              Thuý Hiền
+              10.01.2027
             </div>
           </div>
         </div>
-
-        {/* Long content written directly in HTML text with original elegant serif typography */}
-        <div className="w-full px-6 pt-5 pb-3 text-center bg-[#FFFAF4]">
-          <p
-            className={`${cormorantInfant.className} text-[14.5px] sm:text-[15.5px] text-[#8F3047] italic font-medium leading-[1.85] tracking-[0.01em]`}
-          >
-            Từ những ngày đầu gặp gỡ, chúng tôi đã cùng nhau vun đắp nên một tình yêu đẹp.
-            Giờ đây, chúng tôi mong được cùng {guestName || 'Quý khách'} chia sẻ niềm vui
-            và chứng kiến khoảnh khắc ý nghĩa khi hai trái tim chính thức chung một hành trình.
-          </p>
-        </div>
       </div>
-      {/* Seamless transition into Slide 2 */}
-      <div className="w-full h-4 bg-[#FFFAF4]" />
     </section>
   );
 }

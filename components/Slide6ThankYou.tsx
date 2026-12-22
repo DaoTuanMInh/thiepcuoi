@@ -1,46 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { Great_Vibes, Cormorant_Garamond, Playfair_Display } from 'next/font/google';
-
-const greatVibes = Great_Vibes({
-  weight: '400',
-  subsets: ['latin'],
-});
-
-const cormorantGaramond = Cormorant_Garamond({
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  subsets: ['latin', 'vietnamese'],
-});
-
-const playfair = Playfair_Display({
-  weight: ['500', '600', '700'],
-  subsets: ['latin', 'vietnamese'],
-});
-
-// Helper component thay thế chữ 'Q' bằng font Playfair Display thanh thoát, gọn gàng, không bị đuôi dài quét xấu
-function WithCleanQ({ children }: { children: string }) {
-  const parts = children.split(/(Q)/g);
-  return (
-    <>
-      {parts.map((part, i) =>
-        part === 'Q' ? (
-          <span
-            key={i}
-            className={`${playfair.className} font-semibold inline-block text-[0.98em]`}
-            style={{ marginRight: '0.01em', verticalAlign: 'baseline' }}
-          >
-            Q
-          </span>
-        ) : (
-          part
-        )
-      )}
-    </>
-  );
-}
+import { thankYouScriptFont, serifFont } from '@/lib/fonts';
 
 interface Slide6ThankYouProps {
   photoUrl?: string;
@@ -49,15 +11,38 @@ interface Slide6ThankYouProps {
 
 export default function Slide6ThankYou({
   photoUrl = '/images/thankyou-bg.jpg',
-  title = 'Thank you',
+  title = 'Lời cảm ơn!',
 }: Slide6ThankYouProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setVisible(true);
+        });
+      },
+      { threshold: 0.18 }
+    );
+
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   return (
-    <section className="relative w-full aspect-[3/4] min-h-[500px] sm:min-h-[560px] flex flex-col justify-end overflow-hidden select-none">
-      {/* 1. Background Couple Photo - Ảnh studio cô dâu chú rể sắc nét cao */}
-      <div className="absolute inset-0 z-0">
+    <section
+      ref={sectionRef}
+      className="relative w-full flex flex-col overflow-hidden select-none bg-[#FEDBE7]"
+    >
+      {/* Khung ảnh cuối tỉ lệ dọc giữ trọn vẹn gương mặt cô dâu chú rể phía trên */}
+      <div className="relative w-full aspect-[3/4] min-h-[500px] sm:min-h-[560px] flex flex-col justify-end overflow-hidden pb-14 sm:pb-16">
         <Image
           src={photoUrl}
-          alt="Cảm ơn Quý Khách - Xuân Tùng & Thuý Hiền"
+          alt="Lời cảm ơn Quý khách - Mai Phương & Quốc Đại"
           fill
           priority
           unoptimized
@@ -65,44 +50,62 @@ export default function Slide6ThankYou({
           className="object-cover object-top w-full h-full"
         />
 
-        {/* 2. Màn phủ gradient: Trong suốt ở phần mặt cô dâu chú rể phía trên, đậm dần ở phần thân váy phía dưới để nổi bật chữ cảm ơn */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 via-45% to-transparent pointer-events-none" />
+        {/* Dải hồng phấn mờ #FEDBE7 đồng nhất màu nền thiệp */}
+        <div
+          style={{
+            opacity: visible ? 1 : 0,
+            transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 20px, 0)',
+            transition:
+              'opacity 950ms ease-out 100ms, transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) 100ms',
+            willChange: 'transform, opacity',
+          }}
+          className="relative z-10 w-full px-2.5 sm:px-3.5 py-5 sm:py-6 bg-[#FEDBE7]/78 backdrop-blur-[1px] flex flex-col items-center text-center"
+        >
+          {/* Tiêu đề Lời cảm ơn! bằng Pinyon Script - tách nhẹ khoảng cách chữ L khỏi dấu huyền của chữ ờ */}
+          <h2
+            style={{ fontFamily: "'Pinyon Script', cursive" }}
+            className={`${thankYouScriptFont.className} text-[44px] sm:text-[50px] leading-[1.15] text-[#9D2B4C] font-normal mb-2.5`}
+          >
+            {title === 'Lời cảm ơn!' ? (
+              <>
+                <span style={{ marginRight: '0.1em' }}>L</span>
+                <span>ời cảm ơn!</span>
+              </>
+            ) : (
+              title
+            )}
+          </h2>
+
+          {/* 4 dòng lời cảm ơn bằng Pinyon Script thanh mảnh, đều nét và sắc nét từng dấu */}
+          <div
+            style={{
+              fontFamily: "'Pinyon Script', cursive",
+              fontSize: 'clamp(16px, 3.9vw, 19px)',
+            }}
+            className={`${thankYouScriptFont.className} w-full text-[#9D2B4C] leading-[1.52] font-normal space-y-0.5`}
+          >
+            <p className="whitespace-nowrap">
+              Cảm ơn quý khách đã dành tình cảm cho gia đình chúng tôi!
+            </p>
+            <p className="whitespace-nowrap">
+              Sự hiện diện của quý khách chính là món quà ý nghĩa nhất,
+            </p>
+            <p className="whitespace-nowrap">
+              gia đình chúng tôi vô cùng trân quý khi được cùng quý khách
+            </p>
+            <p className="whitespace-nowrap">
+              chia sẻ niềm hạnh phúc trong ngày trọng đại này.
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* 3. Text Overlay */}
-      <div className="relative z-10 w-full px-4 sm:px-6 pb-6 sm:pb-8 flex flex-col items-center text-center text-white">
-        {/* 'Thank you' calligraphy */}
-        <h2
-          className={`${greatVibes.className} text-[50px] sm:text-[60px] leading-tight text-white font-normal italic drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] mb-1 sm:mb-2`}
-        >
-          {title}
-        </h2>
-
-        {/* 4 lines of gratitude: Giữ nguyên font Cormorant Garamond tuyệt đẹp, chỉ tinh chỉnh chữ Q gọn gàng */}
-        <div className="max-w-[400px] mx-auto space-y-1">
-          <p
-            className={`${cormorantGaramond.className} text-[14px] sm:text-[15.5px] font-semibold text-white leading-[1.55] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]`}
-          >
-            <WithCleanQ>Cảm ơn Quý Khách đã dành tình cảm cho gia đình chúng tôi!</WithCleanQ>
-          </p>
-          <p
-            className={`${cormorantGaramond.className} text-[13.5px] sm:text-[15px] font-semibold text-white/95 leading-[1.55] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]`}
-          >
-            <WithCleanQ>Sự hiện diện của Quý Khách chính là món quà ý nghĩa nhất,</WithCleanQ>
-          </p>
-          <p
-            className={`${cormorantGaramond.className} text-[13.5px] sm:text-[15px] font-semibold text-white/95 leading-[1.55] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]`}
-          >
-            <WithCleanQ>gia đình chúng tôi vô cùng trân quý khi được cùng Quý Khách</WithCleanQ>
-          </p>
-          <p
-            className={`${cormorantGaramond.className} text-[13.5px] sm:text-[15px] font-semibold text-white/95 leading-[1.55] drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]`}
-          >
-            <WithCleanQ>chia sẻ niềm hạnh phúc trong ngày trọng đại này.</WithCleanQ>
-          </p>
-        </div>
+      {/* Dải chân trang hồng đậm gọn mỏng vừa đủ 1 dòng chữ */}
+      <div
+        className={`${serifFont.className} w-full bg-[#DF4C78] text-[#FFF8FA] text-[11px] sm:text-[12px] tracking-[0.16em] uppercase py-2.5 text-center font-medium leading-none`}
+      >
+        MAI PHƯƠNG &amp; QUỐC ĐẠI
       </div>
     </section>
   );
 }
-
