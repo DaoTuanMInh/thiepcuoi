@@ -27,13 +27,26 @@ export const MAP_LINK_BRIDE =
   'https://maps.app.goo.gl/x3e7bLtJQMpkuEVe8?g_st=ic';
 
 export const MAP_LINK_GROOM =
-  'https://maps.app.goo.gl/A4dyJ2oNnaXHZejy6';
+  'https://maps.app.goo.gl/jQ7TRtQzSDvKKbwm6';
 
-// 1 thẻ sự kiện duy nhất cho Nhà Gái (10/01/2027 lúc 09:30)
+// 2 thẻ sự kiện cho Nhà Gái (09/01/2027 lúc 17:00 & 10/01/2027 lúc 09:30)
 export const EVENTS_BRIDE: EventCardInfo[] = [
   {
+    id: 'bride-party',
+    title: 'BUỔI TIỆC CHUNG VUI',
+    time: 'ĐƯỢC TỔ CHỨC VÀO LÚC 17:00, THỨ BẢY',
+    day: '09',
+    monthLabel: 'Tháng 01',
+    yearLabel: 'Năm 2027',
+    lunarDate: '(Tức ngày 02 tháng 12 năm Bính Ngọ)',
+    venueName: 'TẠI TƯ GIA NHÀ GÁI',
+    address: 'Đầm Vĩnh Thái, Khu Thượng Thông, Phường Hoàng Quế, Thành phố Quảng Ninh',
+    mapUrl: MAP_LINK_BRIDE,
+    qrMapSrc: '/images/qr-map-rose.png',
+  },
+  {
     id: 'bride-ceremony',
-    title: 'BỮA CƠM THÂN MẬT',
+    title: 'LỄ VU QUY',
     time: 'ĐƯỢC TỔ CHỨC VÀO LÚC 09:30, CHỦ NHẬT',
     day: '10',
     monthLabel: 'Tháng 01',
@@ -59,7 +72,7 @@ export const EVENTS_GROOM: EventCardInfo[] = [
     venueName: 'TẠI TƯ GIA NHÀ TRAI',
     address: 'Thôn An Thanh, Xã Chí Minh, TP. Hải Phòng',
     mapUrl: MAP_LINK_GROOM,
-    qrMapSrc: '/images/qr-map-nha-trai-rose.png',
+    qrMapSrc: '/images/qr-map-nha-trai-v2.png',
   },
 ];
 

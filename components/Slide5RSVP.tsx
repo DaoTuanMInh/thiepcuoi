@@ -58,31 +58,16 @@ const HEART_PETAL_PAIRS = [
   { threshold: 0.92, lx: 18.8, ly: 34.4, rx: 25.2, ry: 34.4, dx: 4.0, dy: 6.2, color: '#FFD0E0', scale: 0.85 },
 ];
 
-export default function Slide5RSVP({
-  guestName = '',
-  side = 'nha-gai',
-}: Slide5RSVPProps) {
-  const [name, setName] = useState(guestName);
-  const [relation, setRelation] = useState('');
-  const [message, setMessage] = useState('');
-  const [attendance, setAttendance] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-
-  const [isWishesOpen, setIsWishesOpen] = useState(false);
-  const [isQrOpen, setIsQrOpen] = useState(false);
-  const [copiedAccount, setCopiedAccount] = useState(false);
-
-  const copyAccountNumber = (acct: string) => {
-    navigator.clipboard.writeText(acct);
-    setCopiedAccount(true);
-    setTimeout(() => setCopiedAccount(false), 2500);
-  };
-
-  const [wishes, setWishes] = useState<WishItem[]>([]);
-  const [isLoadingWishes, setIsLoadingWishes] = useState(false);
-  const calendarRef = useRef<HTMLDivElement>(null);
-  const [calendarVisible, setCalendarVisible] = useState(false);
+// Ô ngày cưới trên lịch: 2 nhánh đối xứng có cánh hoa dẫn đầu & tung cánh hoa -> mực hồng dâng đầy -> nhịp đập + tim mini bay
+function WeddingDayHeartCell({
+  day,
+  active,
+  delayMs = 320,
+}: {
+  day: number;
+  active: boolean;
+  delayMs?: number;
+}) {
   const [heartKissed, setHeartKissed] = useState(false);
   const [heartFilled, setHeartFilled] = useState(false);
   const [petalStep, setPetalStep] = useState(0);
@@ -94,32 +79,13 @@ export default function Slide5RSVP({
   const rightBeadRef = useRef<SVGGElement>(null);
   const liquidClipRectRef = useRef<SVGRectElement>(null);
 
-  const weddingDay = side === 'nha-trai' ? 17 : 10;
-  const coupleDisplay =
-    side === 'nha-trai' ? 'Quốc Đại & Mai Phương' : 'Mai Phương & Quốc Đại';
+  const liquidGradId = `heartLiquidGrad-${day}`;
+  const leadPetalGradId = `leadPetalGrad-${day}`;
+  const pearlGlowId = `pearlBeadGlow-${day}`;
+  const liquidClipId = `heartLiquidClip-${day}`;
 
   useEffect(() => {
-    const el = calendarRef.current;
-    if (!el) return;
-
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setCalendarVisible(true);
-          }
-        });
-      },
-      { threshold: 0.25 }
-    );
-
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  // Hiệu ứng: 2 nhánh đối xứng có cánh hoa dẫn đầu & tung cánh hoa dọc đường vẽ -> mực hồng dâng đầy -> đập nhịp + tim mini bay
-  useEffect(() => {
-    if (!calendarVisible) return;
+    if (!active) return;
 
     const leftAura = leftAuraRef.current;
     const rightAura = rightAuraRef.current;
@@ -146,10 +112,9 @@ export default function Slide5RSVP({
     clipRect.setAttribute('y', '40');
     clipRect.setAttribute('height', '0');
 
-    const DELAY_MS = 320;
     const DRAW_MS = 2150;
     const FILL_MS = 780;
-    const startTime = performance.now() + DELAY_MS;
+    const startTime = performance.now() + delayMs;
     let rafId = 0;
     let kissedTriggered = false;
     let lastPetalStep = 0;
@@ -163,7 +128,6 @@ export default function Slide5RSVP({
       const elapsed = now - startTime;
 
       if (elapsed <= DRAW_MS) {
-        // Pha 1: Hai nhánh vẽ đối xứng ôm quanh ngày cưới kèm cánh hoa bay nhẹ
         const raw = elapsed / DRAW_MS;
         const eased = -(Math.cos(Math.PI * raw) - 1) / 2;
 
@@ -181,7 +145,6 @@ export default function Slide5RSVP({
         const lpAhead = leftEl.getPointAtLength(Math.min(leftLen, lDist + 0.8));
         const rpAhead = rightEl.getPointAtLength(Math.min(rightLen, rDist + 0.8));
 
-        // Góc hướng tự nhiên theo tiếp tuyến đường cong + nhịp nghiêng cánh hoa dịu nhẹ
         const flutter = Math.sin(raw * Math.PI * 5) * 16;
         const lAngle = (Math.atan2(lpAhead.y - lp.y, lpAhead.x - lp.x) * 180) / Math.PI + 90 + flutter;
         const rAngle = (Math.atan2(rpAhead.y - rp.y, rpAhead.x - rp.x) * 180) / Math.PI + 90 - flutter;
@@ -200,7 +163,6 @@ export default function Slide5RSVP({
         leftBead.style.opacity = `${tipOpacity}`;
         rightBead.style.opacity = `${tipOpacity}`;
 
-        // Nhả từng cặp cánh hoa đối xứng khi 2 nét vẽ đi qua
         let nextStep = lastPetalStep;
         while (nextStep < HEART_PETAL_PAIRS.length && eased >= HEART_PETAL_PAIRS[nextStep].threshold) {
           nextStep += 1;
@@ -212,7 +174,6 @@ export default function Slide5RSVP({
 
         rafId = requestAnimationFrame(tick);
       } else {
-        // Kết thúc pha vẽ viền -> bật lóe sáng điểm hội tụ đáy tim & chuyển sang pha dâng đầy mực hồng
         if (!kissedTriggered) {
           kissedTriggered = true;
           leftEl.style.strokeDashoffset = '0';
@@ -243,7 +204,277 @@ export default function Slide5RSVP({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [calendarVisible]);
+  }, [active, delayMs]);
+
+  return (
+    <div
+      className="relative flex items-center justify-center mx-auto w-11 h-11"
+      aria-label={`Ngày cưới ${day} tháng 01 năm 2027`}
+    >
+      {/* 1. Vòng sóng hồng lan tỏa sau khi trái tim dâng đầy */}
+      {heartFilled && (
+        <span
+          aria-hidden="true"
+          className="animate-calendar-heart-ripple absolute inset-1.5 rounded-full border-2 border-[#DF4C78]/75 bg-[#DF4C78]/15 pointer-events-none"
+        />
+      )}
+
+      {/* 2. Hai trái tim mini trong suốt bay nhẹ lên sau khi tim đã đầy */}
+      {heartFilled && (
+        <>
+          <svg
+            viewBox="0 0 16 15"
+            className="animate-calendar-mini-float-a absolute -top-1 left-1 w-2.5 h-2.5 pointer-events-none"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 3.2 C6.4 0.8 2.2 0.8 1.2 4.0 C0.2 7.3 3.8 10.6 8 13.8 C12.2 10.6 15.8 7.3 14.8 4.0 C13.8 0.8 9.6 0.8 8 3.2 Z"
+              fill="#F06292"
+            />
+          </svg>
+          <svg
+            viewBox="0 0 16 15"
+            className="animate-calendar-mini-float-b absolute -top-0.5 right-1 w-2 h-2 pointer-events-none"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 3.2 C6.4 0.8 2.2 0.8 1.2 4.0 C0.2 7.3 3.8 10.6 8 13.8 C12.2 10.6 15.8 7.3 14.8 4.0 C13.8 0.8 9.6 0.8 8 3.2 Z"
+              fill="#FF8EB2"
+            />
+          </svg>
+        </>
+      )}
+
+      {/* 3. Trái tim: 2 nhánh đối xứng có cánh hoa dẫn đầu & tung cánh hoa -> mực hồng dâng đầy -> nhịp đập */}
+      <svg
+        viewBox="0 0 44 42"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={`absolute -inset-0.5 w-[calc(100%+4px)] h-[calc(100%+4px)] overflow-visible pointer-events-none ${
+          heartFilled
+            ? 'animate-calendar-heart-beat drop-shadow-[0_3px_10px_rgba(223,76,120,0.45)]'
+            : ''
+        }`}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={liquidGradId} x1="22" y1="6" x2="22" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#EC5B88" />
+            <stop offset="55%" stopColor="#DF4C78" />
+            <stop offset="100%" stopColor="#C93A65" />
+          </linearGradient>
+          <linearGradient id={leadPetalGradId} x1="0" y1="-3" x2="0" y2="3" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFF0F5" />
+            <stop offset="48%" stopColor="#FF8CB4" />
+            <stop offset="100%" stopColor="#DF4C78" />
+          </linearGradient>
+          <radialGradient id={pearlGlowId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#FFB0CC" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#DF4C78" stopOpacity="0" />
+          </radialGradient>
+          <clipPath id={liquidClipId}>
+            <rect ref={liquidClipRectRef} x="0" y="40" width="44" height="0" />
+          </clipPath>
+        </defs>
+
+        <path
+          d={HEART_SOLID_PATH}
+          fill={`url(#${liquidGradId})`}
+          clipPath={`url(#${liquidClipId})`}
+        />
+
+        <path
+          ref={leftAuraRef}
+          d={HEART_LEFT_HALF}
+          stroke="#F8BBD0"
+          strokeOpacity={heartFilled ? '0' : '0.55'}
+          strokeWidth="4.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="transition-opacity duration-500"
+          style={{ strokeDasharray: 120, strokeDashoffset: 120 }}
+        />
+        <path
+          ref={rightAuraRef}
+          d={HEART_RIGHT_HALF}
+          stroke="#F8BBD0"
+          strokeOpacity={heartFilled ? '0' : '0.55'}
+          strokeWidth="4.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="transition-opacity duration-500"
+          style={{ strokeDasharray: 120, strokeDashoffset: 120 }}
+        />
+
+        <path
+          ref={leftStrokeRef}
+          d={HEART_LEFT_HALF}
+          stroke="#DF4C78"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ strokeDasharray: 120, strokeDashoffset: 120 }}
+        />
+        <path
+          ref={rightStrokeRef}
+          d={HEART_RIGHT_HALF}
+          stroke="#DF4C78"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ strokeDasharray: 120, strokeDashoffset: 120 }}
+        />
+
+        {HEART_PETAL_PAIRS.slice(0, petalStep).map((pair, pIdx) => (
+          <React.Fragment key={pIdx}>
+            <g transform={`translate(${pair.lx} ${pair.ly})`}>
+              <g
+                className="animate-calendar-petal-flutter"
+                style={
+                  {
+                    '--px': `${-pair.dx}px`,
+                    '--py': `${pair.dy}px`,
+                    '--r0': `${-20 - pIdx * 10}deg`,
+                    '--r1': `${-55 - pIdx * 12}deg`,
+                    '--r2': `${-95 - pIdx * 14}deg`,
+                    '--r3': `${-135 - pIdx * 15}deg`,
+                  } as React.CSSProperties
+                }
+              >
+                <path
+                  d={ROSE_PETAL_SHAPE}
+                  transform={`scale(${pair.scale})`}
+                  fill={pair.color}
+                  stroke="#DF4C78"
+                  strokeOpacity="0.28"
+                  strokeWidth="0.3"
+                />
+              </g>
+            </g>
+            <g transform={`translate(${pair.rx} ${pair.ry})`}>
+              <g
+                className="animate-calendar-petal-flutter"
+                style={
+                  {
+                    '--px': `${pair.dx}px`,
+                    '--py': `${pair.dy}px`,
+                    '--r0': `${20 + pIdx * 10}deg`,
+                    '--r1': `${55 + pIdx * 12}deg`,
+                    '--r2': `${95 + pIdx * 14}deg`,
+                    '--r3': `${135 + pIdx * 15}deg`,
+                  } as React.CSSProperties
+                }
+              >
+                <path
+                  d={ROSE_PETAL_SHAPE}
+                  transform={`scale(${pair.scale})`}
+                  fill={pair.color}
+                  stroke="#DF4C78"
+                  strokeOpacity="0.28"
+                  strokeWidth="0.3"
+                />
+              </g>
+            </g>
+          </React.Fragment>
+        ))}
+
+        <g ref={leftBeadRef} style={{ opacity: 0 }}>
+          <circle cx="0" cy="0" r="4.6" fill={`url(#${pearlGlowId})`} />
+          <path
+            d={ROSE_PETAL_SHAPE}
+            transform="scale(1.35)"
+            fill={`url(#${leadPetalGradId})`}
+            stroke="#C93A65"
+            strokeOpacity="0.35"
+            strokeWidth="0.3"
+          />
+        </g>
+        <g ref={rightBeadRef} style={{ opacity: 0 }}>
+          <circle cx="0" cy="0" r="4.6" fill={`url(#${pearlGlowId})`} />
+          <path
+            d={ROSE_PETAL_SHAPE}
+            transform="scale(1.35)"
+            fill={`url(#${leadPetalGradId})`}
+            stroke="#C93A65"
+            strokeOpacity="0.35"
+            strokeWidth="0.3"
+          />
+        </g>
+
+        {heartKissed && (
+          <circle
+            cx="22"
+            cy="36.8"
+            r="4.5"
+            fill="none"
+            stroke="#FFD6E5"
+            strokeWidth="1.5"
+            className="animate-calendar-kiss-flash"
+          />
+        )}
+      </svg>
+
+      {/* 4. Số ngày cưới chuyển mượt từ đỏ rượu sang trắng khi mực hồng dâng đầy */}
+      <span
+        className={`animate-calendar-day-white relative z-10 text-[13.5px] font-semibold pb-0.5 ${
+          heartKissed ? 'text-white' : 'text-[#9A3D58]'
+        }`}
+      >
+        {day}
+      </span>
+    </div>
+  );
+}
+
+export default function Slide5RSVP({
+  guestName = '',
+  side = 'nha-gai',
+}: Slide5RSVPProps) {
+  const [name, setName] = useState(guestName);
+  const [relation, setRelation] = useState('');
+  const [message, setMessage] = useState('');
+  const [attendance, setAttendance] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  const [isWishesOpen, setIsWishesOpen] = useState(false);
+  const [isQrOpen, setIsQrOpen] = useState(false);
+  const [copiedAccount, setCopiedAccount] = useState(false);
+
+  const copyAccountNumber = (acct: string) => {
+    navigator.clipboard.writeText(acct);
+    setCopiedAccount(true);
+    setTimeout(() => setCopiedAccount(false), 2500);
+  };
+
+  const [wishes, setWishes] = useState<WishItem[]>([]);
+  const [isLoadingWishes, setIsLoadingWishes] = useState(false);
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const [calendarVisible, setCalendarVisible] = useState(false);
+
+  const weddingDays = side === 'nha-trai' ? [17] : [9, 10];
+  const coupleDisplay =
+    side === 'nha-trai' ? 'Quốc Đại & Mai Phương' : 'Mai Phương & Quốc Đại';
+
+  useEffect(() => {
+    const el = calendarRef.current;
+    if (!el) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setCalendarVisible(true);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   useEffect(() => {
     if (guestName && !name) {
@@ -398,234 +629,15 @@ export default function Slide5RSVP({
               {JAN_2027_CELLS.map((day, idx) => {
                 if (day === null) return <span key={`empty-${idx}`} />;
 
-                if (day === weddingDay) {
+                const heartIndex = weddingDays.indexOf(day);
+                if (heartIndex !== -1) {
                   return (
-                    <div
+                    <WeddingDayHeartCell
                       key={day}
-                      className="relative flex items-center justify-center mx-auto w-11 h-11"
-                      aria-label={`Ngày cưới ${weddingDay} tháng 01 năm 2027`}
-                    >
-                      {/* 1. Vòng sóng hồng lan tỏa sau khi trái tim dâng đầy */}
-                      {heartFilled && (
-                        <span
-                          aria-hidden="true"
-                          className="animate-calendar-heart-ripple absolute inset-1.5 rounded-full border-2 border-[#DF4C78]/75 bg-[#DF4C78]/15 pointer-events-none"
-                        />
-                      )}
-
-                      {/* 2. Hai trái tim mini trong suốt bay nhẹ lên sau khi tim đã đầy */}
-                      {heartFilled && (
-                        <>
-                          <svg
-                            viewBox="0 0 16 15"
-                            className="animate-calendar-mini-float-a absolute -top-1 left-1 w-2.5 h-2.5 pointer-events-none"
-                            aria-hidden="true"
-                          >
-                            <path
-                              d="M8 3.2 C6.4 0.8 2.2 0.8 1.2 4.0 C0.2 7.3 3.8 10.6 8 13.8 C12.2 10.6 15.8 7.3 14.8 4.0 C13.8 0.8 9.6 0.8 8 3.2 Z"
-                              fill="#F06292"
-                            />
-                          </svg>
-                          <svg
-                            viewBox="0 0 16 15"
-                            className="animate-calendar-mini-float-b absolute -top-0.5 right-1 w-2 h-2 pointer-events-none"
-                            aria-hidden="true"
-                          >
-                            <path
-                              d="M8 3.2 C6.4 0.8 2.2 0.8 1.2 4.0 C0.2 7.3 3.8 10.6 8 13.8 C12.2 10.6 15.8 7.3 14.8 4.0 C13.8 0.8 9.6 0.8 8 3.2 Z"
-                              fill="#FF8EB2"
-                            />
-                          </svg>
-                        </>
-                      )}
-
-                      {/* 3. Trái tim: 2 nhánh đối xứng ôm từ đỉnh xuống đáy -> mực hồng dâng đầy -> nhịp đập */}
-                      <svg
-                        viewBox="0 0 44 42"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        className={`absolute -inset-0.5 w-[calc(100%+4px)] h-[calc(100%+4px)] overflow-visible pointer-events-none ${
-                          heartFilled
-                            ? 'animate-calendar-heart-beat drop-shadow-[0_3px_10px_rgba(223,76,120,0.45)]'
-                            : ''
-                        }`}
-                        aria-hidden="true"
-                      >
-                        <defs>
-                          <linearGradient id="heartLiquidGrad" x1="22" y1="6" x2="22" y2="38" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stopColor="#EC5B88" />
-                            <stop offset="55%" stopColor="#DF4C78" />
-                            <stop offset="100%" stopColor="#C93A65" />
-                          </linearGradient>
-                          <linearGradient id="leadPetalGrad" x1="0" y1="-3" x2="0" y2="3" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stopColor="#FFF0F5" />
-                            <stop offset="48%" stopColor="#FF8CB4" />
-                            <stop offset="100%" stopColor="#DF4C78" />
-                          </linearGradient>
-                          <radialGradient id="pearlBeadGlow" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-                            <stop offset="55%" stopColor="#FFB0CC" stopOpacity="0.5" />
-                            <stop offset="100%" stopColor="#DF4C78" stopOpacity="0" />
-                          </radialGradient>
-                          <clipPath id="heartLiquidClip">
-                            <rect ref={liquidClipRectRef} x="0" y="40" width="44" height="0" />
-                          </clipPath>
-                        </defs>
-
-                        {/* Nền mực hồng dâng đầy dần từ đáy tim lên đỉnh */}
-                        <path
-                          d={HEART_SOLID_PATH}
-                          fill="url(#heartLiquidGrad)"
-                          clipPath="url(#heartLiquidClip)"
-                        />
-
-                        {/* Lớp ánh hồng phấn mềm lót dưới 2 nét vẽ */}
-                        <path
-                          ref={leftAuraRef}
-                          d={HEART_LEFT_HALF}
-                          stroke="#F8BBD0"
-                          strokeOpacity={heartFilled ? '0' : '0.55'}
-                          strokeWidth="4.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="transition-opacity duration-500"
-                          style={{ strokeDasharray: 120, strokeDashoffset: 120 }}
-                        />
-                        <path
-                          ref={rightAuraRef}
-                          d={HEART_RIGHT_HALF}
-                          stroke="#F8BBD0"
-                          strokeOpacity={heartFilled ? '0' : '0.55'}
-                          strokeWidth="4.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="transition-opacity duration-500"
-                          style={{ strokeDasharray: 120, strokeDashoffset: 120 }}
-                        />
-
-                        {/* 2 nhánh viền đối xứng ôm từ đỉnh giữa xuống gặp nhau ở đáy */}
-                        <path
-                          ref={leftStrokeRef}
-                          d={HEART_LEFT_HALF}
-                          stroke="#DF4C78"
-                          strokeWidth="2.1"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          style={{ strokeDasharray: 120, strokeDashoffset: 120 }}
-                        />
-                        <path
-                          ref={rightStrokeRef}
-                          d={HEART_RIGHT_HALF}
-                          stroke="#DF4C78"
-                          strokeWidth="2.1"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          style={{ strokeDasharray: 120, strokeDashoffset: 120 }}
-                        />
-
-                        {/* Các cặp cánh hoa hồng bay tản nhẹ ra dọc 2 nét vẽ khi đang chạy */}
-                        {HEART_PETAL_PAIRS.slice(0, petalStep).map((pair, pIdx) => (
-                          <React.Fragment key={pIdx}>
-                            {/* Cánh hoa nhánh trái */}
-                            <g transform={`translate(${pair.lx} ${pair.ly})`}>
-                              <g
-                                className="animate-calendar-petal-flutter"
-                                style={
-                                  {
-                                    '--px': `${-pair.dx}px`,
-                                    '--py': `${pair.dy}px`,
-                                    '--r0': `${-20 - pIdx * 10}deg`,
-                                    '--r1': `${-55 - pIdx * 12}deg`,
-                                    '--r2': `${-95 - pIdx * 14}deg`,
-                                    '--r3': `${-135 - pIdx * 15}deg`,
-                                  } as React.CSSProperties
-                                }
-                              >
-                                <path
-                                  d={ROSE_PETAL_SHAPE}
-                                  transform={`scale(${pair.scale})`}
-                                  fill={pair.color}
-                                  stroke="#DF4C78"
-                                  strokeOpacity="0.28"
-                                  strokeWidth="0.3"
-                                />
-                              </g>
-                            </g>
-                            {/* Cánh hoa nhánh phải */}
-                            <g transform={`translate(${pair.rx} ${pair.ry})`}>
-                              <g
-                                className="animate-calendar-petal-flutter"
-                                style={
-                                  {
-                                    '--px': `${pair.dx}px`,
-                                    '--py': `${pair.dy}px`,
-                                    '--r0': `${20 + pIdx * 10}deg`,
-                                    '--r1': `${55 + pIdx * 12}deg`,
-                                    '--r2': `${95 + pIdx * 14}deg`,
-                                    '--r3': `${135 + pIdx * 15}deg`,
-                                  } as React.CSSProperties
-                                }
-                              >
-                                <path
-                                  d={ROSE_PETAL_SHAPE}
-                                  transform={`scale(${pair.scale})`}
-                                  fill={pair.color}
-                                  stroke="#DF4C78"
-                                  strokeOpacity="0.28"
-                                  strokeWidth="0.3"
-                                />
-                              </g>
-                            </g>
-                          </React.Fragment>
-                        ))}
-
-                        {/* 2 cánh hoa hồng mềm mại dẫn đầu 2 nhánh đối xứng */}
-                        <g ref={leftBeadRef} style={{ opacity: 0 }}>
-                          <circle cx="0" cy="0" r="4.6" fill="url(#pearlBeadGlow)" />
-                          <path
-                            d={ROSE_PETAL_SHAPE}
-                            transform="scale(1.35)"
-                            fill="url(#leadPetalGrad)"
-                            stroke="#C93A65"
-                            strokeOpacity="0.35"
-                            strokeWidth="0.3"
-                          />
-                        </g>
-                        <g ref={rightBeadRef} style={{ opacity: 0 }}>
-                          <circle cx="0" cy="0" r="4.6" fill="url(#pearlBeadGlow)" />
-                          <path
-                            d={ROSE_PETAL_SHAPE}
-                            transform="scale(1.35)"
-                            fill="url(#leadPetalGrad)"
-                            stroke="#C93A65"
-                            strokeOpacity="0.35"
-                            strokeWidth="0.3"
-                          />
-                        </g>
-
-                        {/* Điểm lóe sáng dịu khi 2 nhánh chạm nhau ở đáy tim */}
-                        {heartKissed && (
-                          <circle
-                            cx="22"
-                            cy="36.8"
-                            r="4.5"
-                            fill="none"
-                            stroke="#FFD6E5"
-                            strokeWidth="1.5"
-                            className="animate-calendar-kiss-flash"
-                          />
-                        )}
-                      </svg>
-
-                      {/* 4. Số ngày cưới chuyển mượt từ đỏ rượu sang trắng khi mực hồng dâng đầy */}
-                      <span
-                        className={`animate-calendar-day-white relative z-10 text-[13.5px] font-semibold pb-0.5 ${
-                          heartKissed ? 'text-white' : 'text-[#9A3D58]'
-                        }`}
-                      >
-                        {day}
-                      </span>
-                    </div>
+                      day={day}
+                      active={calendarVisible}
+                      delayMs={320 + heartIndex * 380}
+                    />
                   );
                 }
 
