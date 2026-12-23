@@ -18,6 +18,7 @@ export default function Slide1Hero({
 
   const firstName = side === 'nha-trai' ? 'Quốc Đại' : 'Mai Phương';
   const secondName = side === 'nha-trai' ? 'Mai Phương' : 'Quốc Đại';
+  const weddingDate = side === 'nha-trai' ? '17.01.2027' : '10.01.2027';
 
   // Kích hoạt ngay chuỗi hiệu ứng khi vừa mở thiệp
   useEffect(() => {
@@ -262,7 +263,7 @@ export default function Slide1Hero({
               </div>
             </div>
 
-            {/* Ngày cưới 10.01.2027 - trượt từ DƯỚI LÊN */}
+            {/* Ngày cưới: 17.01.2027 (Nhà Trai) / 10.01.2027 (Nhà Gái) - trượt từ DƯỚI LÊN */}
             <div
               style={{
                 opacity: entered ? 1 : 0,
@@ -277,7 +278,7 @@ export default function Slide1Hero({
               }}
               className={`${serifFont.className} text-[#9A4863] text-[18px] min-[390px]:text-[19.5px] sm:text-[21px] font-normal tracking-[0.14em] mt-7 sm:mt-8`}
             >
-              10.01.2027
+              {weddingDate}
             </div>
           </div>
         </div>

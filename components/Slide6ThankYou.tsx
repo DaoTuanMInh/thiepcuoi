@@ -7,11 +7,13 @@ import { thankYouScriptFont, serifFont } from '@/lib/fonts';
 interface Slide6ThankYouProps {
   photoUrl?: string;
   title?: string;
+  side?: 'nha-trai' | 'nha-gai';
 }
 
 export default function Slide6ThankYou({
   photoUrl = '/images/thankyou-bg.jpg',
   title = 'Lời cảm ơn!',
+  side = 'nha-gai',
 }: Slide6ThankYouProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
@@ -42,7 +44,11 @@ export default function Slide6ThankYou({
       <div className="relative w-full aspect-[3/4] min-h-[500px] sm:min-h-[560px] flex flex-col justify-end overflow-hidden pb-14 sm:pb-16">
         <Image
           src={photoUrl}
-          alt="Lời cảm ơn Quý khách - Mai Phương & Quốc Đại"
+          alt={
+            side === 'nha-trai'
+              ? 'Lời cảm ơn Quý khách - Quốc Đại & Mai Phương'
+              : 'Lời cảm ơn Quý khách - Mai Phương & Quốc Đại'
+          }
           fill
           priority
           unoptimized
@@ -104,7 +110,9 @@ export default function Slide6ThankYou({
       <div
         className={`${serifFont.className} w-full bg-[#DF4C78] text-[#FFF8FA] text-[11px] sm:text-[12px] tracking-[0.16em] uppercase py-2.5 text-center font-medium leading-none`}
       >
-        MAI PHƯƠNG &amp; QUỐC ĐẠI
+        {side === 'nha-trai'
+          ? 'QUỐC ĐẠI & MAI PHƯƠNG'
+          : 'MAI PHƯƠNG & QUỐC ĐẠI'}
       </div>
     </section>
   );

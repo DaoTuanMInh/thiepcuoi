@@ -61,7 +61,7 @@ function WeddingContent({
         <Slide4Album />
 
         {/* Slide 6: Lời cảm ơn trên dải hồng phấn mờ */}
-        <Slide6ThankYou />
+        <Slide6ThankYou side={effectiveSide} />
       </div>
     </main>
   );

@@ -93,7 +93,7 @@ export default function Slide2FamilyCouple({
         </div>
 
         {/* 2. Thông tin 2 họ: NHÀ GÁI & NHÀ TRAI */}
-        <div className="w-full grid grid-cols-2 gap-2.5 sm:gap-4 items-start">
+        <div className="w-full grid grid-cols-2 gap-2 sm:gap-4 items-start">
           <div
             style={{
               opacity: visible ? 1 : 0,
@@ -102,20 +102,20 @@ export default function Slide2FamilyCouple({
                 'opacity 900ms ease-out 180ms, transform 1050ms cubic-bezier(0.16, 1, 0.3, 1) 180ms',
               willChange: 'transform, opacity',
             }}
-            className="flex flex-col items-center text-center"
+            className="min-w-0 flex flex-col items-center text-center"
           >
             <h3
-              className={`${serifFont.className} text-[13.5px] min-[390px]:text-[14.5px] sm:text-[15.5px] font-semibold uppercase tracking-[0.01em] text-[#9A3D58] mb-1.5`}
+              className={`${serifFont.className} text-[13px] min-[390px]:text-[14.5px] sm:text-[15.5px] font-semibold uppercase tracking-[0.01em] text-[#9A3D58] mb-1.5`}
             >
               {leftFamily.heading}
             </h3>
             <p
-              className={`${serifFont.className} text-[10.5px] min-[390px]:text-[11.5px] sm:text-[12.5px] uppercase tracking-[0.01em] text-[#9A4863] leading-[1.65] font-normal whitespace-nowrap`}
+              className={`${serifFont.className} text-[9.5px] min-[360px]:text-[10.5px] min-[400px]:text-[11.5px] sm:text-[12.5px] uppercase tracking-[-0.01em] text-[#9A4863] leading-[1.65] font-normal whitespace-nowrap`}
             >
               {leftFamily.father}
             </p>
             <p
-              className={`${serifFont.className} text-[10.5px] min-[390px]:text-[11.5px] sm:text-[12.5px] uppercase tracking-[0.01em] text-[#9A4863] leading-[1.65] font-normal whitespace-nowrap`}
+              className={`${serifFont.className} text-[9.5px] min-[360px]:text-[10.5px] min-[400px]:text-[11.5px] sm:text-[12.5px] uppercase tracking-[-0.01em] text-[#9A4863] leading-[1.65] font-normal whitespace-nowrap`}
             >
               {leftFamily.mother}
             </p>
@@ -129,20 +129,20 @@ export default function Slide2FamilyCouple({
                 'opacity 900ms ease-out 180ms, transform 1050ms cubic-bezier(0.16, 1, 0.3, 1) 180ms',
               willChange: 'transform, opacity',
             }}
-            className="flex flex-col items-center text-center"
+            className="min-w-0 flex flex-col items-center text-center"
           >
             <h3
-              className={`${serifFont.className} text-[13.5px] min-[390px]:text-[14.5px] sm:text-[15.5px] font-semibold uppercase tracking-[0.01em] text-[#9A3D58] mb-1.5`}
+              className={`${serifFont.className} text-[13px] min-[390px]:text-[14.5px] sm:text-[15.5px] font-semibold uppercase tracking-[0.01em] text-[#9A3D58] mb-1.5`}
             >
               {rightFamily.heading}
             </h3>
             <p
-              className={`${serifFont.className} text-[10.5px] min-[390px]:text-[11.5px] sm:text-[12.5px] uppercase tracking-[0.01em] text-[#9A4863] leading-[1.65] font-normal whitespace-nowrap`}
+              className={`${serifFont.className} text-[9.5px] min-[360px]:text-[10.5px] min-[400px]:text-[11.5px] sm:text-[12.5px] uppercase tracking-[-0.01em] text-[#9A4863] leading-[1.65] font-normal whitespace-nowrap`}
             >
               {rightFamily.father}
             </p>
             <p
-              className={`${serifFont.className} text-[10.5px] min-[390px]:text-[11.5px] sm:text-[12.5px] uppercase tracking-[0.01em] text-[#9A4863] leading-[1.65] font-normal whitespace-nowrap`}
+              className={`${serifFont.className} text-[9.5px] min-[360px]:text-[10.5px] min-[400px]:text-[11.5px] sm:text-[12.5px] uppercase tracking-[-0.01em] text-[#9A4863] leading-[1.65] font-normal whitespace-nowrap`}
             >
               {rightFamily.mother}
             </p>
@@ -174,7 +174,7 @@ export default function Slide2FamilyCouple({
         </div>
 
         {/* 4. CÔ DÂU & CHÚ RỂ chuẩn tỉ lệ chữ và 2 khung ảnh bo góc */}
-        <div className="w-full grid grid-cols-2 gap-3 sm:gap-3.5 items-start">
+        <div className="w-full grid grid-cols-2 gap-2.5 min-[380px]:gap-3 sm:gap-3.5 items-start">
           {/* Cột trái */}
           <div
             style={{
@@ -184,16 +184,16 @@ export default function Slide2FamilyCouple({
                 'opacity 950ms ease-out 420ms, transform 1150ms cubic-bezier(0.16, 1, 0.3, 1) 420ms',
               willChange: 'transform, opacity',
             }}
-            className="flex flex-col items-center text-center"
+            className="min-w-0 flex flex-col items-center text-center"
           >
             <span
-              className={`${serifFont.className} text-[16px] min-[390px]:text-[17px] sm:text-[18px] font-medium uppercase tracking-[0.01em] text-[#9A3D58] leading-snug`}
+              className={`${serifFont.className} text-[13.5px] min-[360px]:text-[15px] min-[400px]:text-[16.5px] sm:text-[18px] font-medium uppercase tracking-[0.01em] text-[#9A3D58] leading-snug`}
             >
               {leftPerson.role}
             </span>
             <h4
               style={{ fontFamily: "'Imperial Script', cursive" }}
-              className="font-script text-[42px] min-[390px]:text-[46px] sm:text-[50px] font-normal text-[#9D2B4C] leading-[1.12] mt-1.5 mb-5 sm:mb-6 whitespace-nowrap"
+              className="font-script w-full text-center text-[clamp(27px,8.6vw,46px)] font-normal text-[#9D2B4C] leading-[1.15] mt-1 mb-4 sm:mb-6 whitespace-nowrap"
             >
               <ScriptTextCleanQ text={leftPerson.name} />
             </h4>
@@ -219,16 +219,16 @@ export default function Slide2FamilyCouple({
                 'opacity 950ms ease-out 500ms, transform 1150ms cubic-bezier(0.16, 1, 0.3, 1) 500ms',
               willChange: 'transform, opacity',
             }}
-            className="flex flex-col items-center text-center"
+            className="min-w-0 flex flex-col items-center text-center"
           >
             <span
-              className={`${serifFont.className} text-[16px] min-[390px]:text-[17px] sm:text-[18px] font-medium uppercase tracking-[0.01em] text-[#9A3D58] leading-snug`}
+              className={`${serifFont.className} text-[13.5px] min-[360px]:text-[15px] min-[400px]:text-[16.5px] sm:text-[18px] font-medium uppercase tracking-[0.01em] text-[#9A3D58] leading-snug`}
             >
               {rightPerson.role}
             </span>
             <h4
               style={{ fontFamily: "'Imperial Script', cursive" }}
-              className="font-script text-[42px] min-[390px]:text-[46px] sm:text-[50px] font-normal text-[#9D2B4C] leading-[1.12] mt-1.5 mb-5 sm:mb-6 whitespace-nowrap"
+              className="font-script w-full text-center text-[clamp(27px,8.6vw,46px)] font-normal text-[#9D2B4C] leading-[1.15] mt-1 mb-4 sm:mb-6 whitespace-nowrap"
             >
               <ScriptTextCleanQ text={rightPerson.name} />
             </h4>
