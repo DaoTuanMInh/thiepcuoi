@@ -13,11 +13,13 @@ import BackgroundMusic from '@/components/BackgroundMusic';
 
 interface WeddingExperienceProps {
   side?: 'nha-trai' | 'nha-gai';
+  brideDay?: 9 | 10;
   guestName?: string;
 }
 
 function WeddingContent({
   side = 'nha-gai',
+  brideDay = 10,
   guestName = '',
 }: WeddingExperienceProps) {
   const searchParams = useSearchParams();
@@ -30,6 +32,15 @@ function WeddingContent({
   } else if (sideQuery === 'gai' || sideQuery === 'nha-gai' || sideQuery === 'bride') {
     effectiveSide = 'nha-gai';
   }
+
+  // Cho phép chọn ngày 9 hoặc 10 của Nhà Gái qua prop hoặc query (?day=9 | ?day=10)
+  const dayQuery = searchParams.get('day');
+  const effectiveBrideDay: 9 | 10 =
+    dayQuery === '9' || dayQuery === '09'
+      ? 9
+      : dayQuery === '10'
+        ? 10
+        : brideDay;
 
   // Cho phép nhận tên khách mời từ URL query (?to=Tên+Khách)
   const toQuery = searchParams.get('to');
@@ -46,16 +57,24 @@ function WeddingContent({
       {/* Khung thiệp chuẩn tỉ lệ di động thanh lịch - tone hồng phấn #FEDBE7 */}
       <div className="w-full max-w-[430px] sm:max-w-[450px] mx-auto bg-[#FEDBE7] flex flex-col items-center shadow-[0_12px_48px_rgba(157,43,76,0.16)] relative">
         {/* Slide 1: Save The Date - hoa mộc lan 4 phía */}
-        <Slide1Hero side={effectiveSide} guestName={effectiveGuestName} />
+        <Slide1Hero
+          side={effectiveSide}
+          brideDay={effectiveBrideDay}
+          guestName={effectiveGuestName}
+        />
 
         {/* Slide 2: Hôn nhân..., Nhà Gái & Nhà Trai, Nhẫn cưới & Chân dung Cô dâu - Chú rể */}
         <Slide2FamilyCouple side={effectiveSide} />
 
-        {/* Slide 3: Trân trọng kính mời, bộ 3 ảnh ngày cưới & 2 khung Buổi tiệc chung vui / Lễ Vu Quy */}
-        <Slide3Invitation side={effectiveSide} />
+        {/* Slide 3: Trân trọng kính mời, bộ 3 ảnh ngày cưới & khung sự kiện */}
+        <Slide3Invitation side={effectiveSide} brideDay={effectiveBrideDay} />
 
         {/* Slide 4: Lịch Tháng 01 phủ mờ trên ảnh cưới & Form Xác Nhận Tham Dự */}
-        <Slide5RSVP side={effectiveSide} guestName={effectiveGuestName} />
+        <Slide5RSVP
+          side={effectiveSide}
+          brideDay={effectiveBrideDay}
+          guestName={effectiveGuestName}
+        />
 
         {/* Slide 5: Album Hình Cưới */}
         <Slide4Album />

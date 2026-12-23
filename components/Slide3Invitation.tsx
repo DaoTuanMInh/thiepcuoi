@@ -21,6 +21,7 @@ export interface EventCardInfo {
 
 export interface Slide3InvitationProps {
   side?: 'nha-trai' | 'nha-gai';
+  brideDay?: 9 | 10;
 }
 
 export const MAP_LINK_BRIDE =
@@ -29,10 +30,10 @@ export const MAP_LINK_BRIDE =
 export const MAP_LINK_GROOM =
   'https://maps.app.goo.gl/jQ7TRtQzSDvKKbwm6';
 
-// 2 thẻ sự kiện cho Nhà Gái (09/01/2027 lúc 17:00 & 10/01/2027 lúc 09:30)
-export const EVENTS_BRIDE: EventCardInfo[] = [
+// Thẻ sự kiện Nhà Gái - Ngày 09/01/2027 (17:00, Thứ Bảy - Buổi tiệc chung vui)
+export const EVENTS_BRIDE_DAY9: EventCardInfo[] = [
   {
-    id: 'bride-party',
+    id: 'bride-party-day9',
     title: 'BUỔI TIỆC CHUNG VUI',
     time: 'ĐƯỢC TỔ CHỨC VÀO LÚC 17:00, THỨ BẢY',
     day: '09',
@@ -44,8 +45,12 @@ export const EVENTS_BRIDE: EventCardInfo[] = [
     mapUrl: MAP_LINK_BRIDE,
     qrMapSrc: '/images/qr-map-rose.png',
   },
+];
+
+// Thẻ sự kiện Nhà Gái - Ngày 10/01/2027 (09:30, Chủ Nhật - Lễ Vu Quy)
+export const EVENTS_BRIDE_DAY10: EventCardInfo[] = [
   {
-    id: 'bride-ceremony',
+    id: 'bride-ceremony-day10',
     title: 'LỄ VU QUY',
     time: 'ĐƯỢC TỔ CHỨC VÀO LÚC 09:30, CHỦ NHẬT',
     day: '10',
@@ -76,9 +81,9 @@ export const EVENTS_GROOM: EventCardInfo[] = [
   },
 ];
 
-// 3 khung ảnh đôi kèm số ngày cưới theo từng nhà (Nhà Gái: 10-01-2027 | Nhà Trai: 17-01-2027)
-function getDatePhotoCards(side: 'nha-trai' | 'nha-gai') {
-  const day = side === 'nha-trai' ? '17' : '10';
+// 3 khung ảnh đôi kèm số ngày cưới theo từng thiệp (09 / 10 / 17 - 01 - 2027)
+function getDatePhotoCards(side: 'nha-trai' | 'nha-gai', brideDay: 9 | 10) {
+  const day = side === 'nha-trai' ? '17' : brideDay === 9 ? '09' : '10';
   const coupleLabel =
     side === 'nha-trai' ? 'Quốc Đại & Mai Phương' : 'Mai Phương & Quốc Đại';
   return [
@@ -307,6 +312,7 @@ function PinkEventCard({ event, index }: { event: EventCardInfo; index: number }
 
 export default function Slide3Invitation({
   side = 'nha-gai',
+  brideDay = 10,
 }: Slide3InvitationProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [topVisible, setTopVisible] = useState(false);
@@ -327,8 +333,13 @@ export default function Slide3Invitation({
     return () => obs.disconnect();
   }, []);
 
-  const events = side === 'nha-trai' ? EVENTS_GROOM : EVENTS_BRIDE;
-  const datePhotoCards = getDatePhotoCards(side);
+  const events =
+    side === 'nha-trai'
+      ? EVENTS_GROOM
+      : brideDay === 9
+        ? EVENTS_BRIDE_DAY9
+        : EVENTS_BRIDE_DAY10;
+  const datePhotoCards = getDatePhotoCards(side, brideDay);
 
   return (
     <section

@@ -24,6 +24,7 @@ export interface WishItem {
 interface Slide5RSVPProps {
   guestName?: string;
   side?: 'nha-trai' | 'nha-gai';
+  brideDay?: 9 | 10;
 }
 
 // Lịch Tháng 01 - 2027 (Ngày 01/01/2027 là Thứ Sáu - FRI; 09 là SAT; 10 là SUN)
@@ -430,6 +431,7 @@ function WeddingDayHeartCell({
 export default function Slide5RSVP({
   guestName = '',
   side = 'nha-gai',
+  brideDay = 10,
 }: Slide5RSVPProps) {
   const [name, setName] = useState(guestName);
   const [relation, setRelation] = useState('');
@@ -453,7 +455,7 @@ export default function Slide5RSVP({
   const calendarRef = useRef<HTMLDivElement>(null);
   const [calendarVisible, setCalendarVisible] = useState(false);
 
-  const weddingDays = side === 'nha-trai' ? [17] : [9, 10];
+  const weddingDays = side === 'nha-trai' ? [17] : [brideDay === 9 ? 9 : 10];
   const coupleDisplay =
     side === 'nha-trai' ? 'Quốc Đại & Mai Phương' : 'Mai Phương & Quốc Đại';
 

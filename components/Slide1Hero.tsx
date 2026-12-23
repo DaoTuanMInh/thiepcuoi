@@ -7,18 +7,25 @@ import { ScriptTextCleanQ } from '@/components/ScriptTextCleanQ';
 
 interface Slide1HeroProps {
   side?: 'nha-trai' | 'nha-gai';
+  brideDay?: 9 | 10;
   guestName?: string;
 }
 
 export default function Slide1Hero({
   side = 'nha-gai',
+  brideDay = 10,
 }: Slide1HeroProps) {
   const [entered, setEntered] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
   const firstName = side === 'nha-trai' ? 'Quốc Đại' : 'Mai Phương';
   const secondName = side === 'nha-trai' ? 'Mai Phương' : 'Quốc Đại';
-  const weddingDate = side === 'nha-trai' ? '17.01.2027' : '10.01.2027';
+  const weddingDate =
+    side === 'nha-trai'
+      ? '17.01.2027'
+      : brideDay === 9
+        ? '09.01.2027'
+        : '10.01.2027';
 
   // Kích hoạt ngay chuỗi hiệu ứng khi vừa mở thiệp
   useEffect(() => {
