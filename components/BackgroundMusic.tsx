@@ -9,6 +9,58 @@ interface BackgroundMusicProps {
   songTitle?: string;
 }
 
+// Cuộn dọc mặc định có thể gây pointercancel, khiến lần vuốt đầu mất
+// pointerup cần để phát nhạc. Chỉ tự cuộn theo ngón tay trên bìa lần đầu.
+function prepareFirstSwipe(hero: HTMLElement, signal: AbortSignal) {
+  const touchAction = 'pan-x pinch-zoom';
+  if (!window.PointerEvent || !CSS.supports('touch-action', touchAction)) return;
+
+  const previous = hero.style.touchAction;
+  hero.style.touchAction = touchAction;
+  const swipe = new AbortController();
+  const options = { signal: swipe.signal, passive: true };
+  let pointerId: number | null = null;
+  let lastY = 0;
+  let lastTime = 0;
+  let velocity = 0;
+
+  const restore = () => {
+    hero.style.touchAction = previous;
+    swipe.abort();
+  };
+  signal.addEventListener('abort', restore, { once: true });
+
+  hero.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' || !event.isPrimary) return;
+    pointerId = event.pointerId;
+    lastY = event.clientY;
+    lastTime = event.timeStamp;
+    velocity = 0;
+  }, options);
+
+  hero.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== pointerId) return;
+    const dy = lastY - event.clientY;
+    velocity = dy / Math.max(8, event.timeStamp - lastTime);
+    window.scrollBy(0, dy);
+    lastY = event.clientY;
+    lastTime = event.timeStamp;
+  }, options);
+
+  hero.addEventListener('pointerup', (event) => {
+    if (event.pointerId !== pointerId) return;
+    restore();
+    if (event.timeStamp - lastTime < 80 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const distance = Math.max(-300, Math.min(300, velocity * 130));
+      window.scrollBy({ top: distance, behavior: 'smooth' });
+    }
+  }, options);
+
+  hero.addEventListener('pointercancel', () => {
+    pointerId = null;
+  }, options);
+}
+
 export default function BackgroundMusic({
   audioUrl = '/music/beautiful-in-white.mp3',
   songTitle = 'Beautiful In White',
@@ -84,101 +136,40 @@ export default function BackgroundMusic({
     };
   }, [clearFade]);
 
-  // Tự động phát tối đa ngay khi mở link (autoPlay + canplay + pageshow + WebView) và mở khóa ngay ở mọi chạm/nhấc tay đầu tiên
   useEffect(() => {
-    let unlocked = false;
     const audio = audioRef.current;
+    if (!audio) return;
 
-    const gestureEvents: (keyof WindowEventMap)[] = [
-      'touchstart',
-      'touchend',
-      'pointerdown',
-      'pointerup',
-      'mousedown',
-      'click',
-      'keydown',
-      'wheel',
-      'scroll',
-    ];
-
-    const removeAllListeners = () => {
-      gestureEvents.forEach((evt) => {
-        window.removeEventListener(evt, handleGesture, true);
-      });
-      window.removeEventListener('pageshow', tryAutoPlay);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      document.removeEventListener('WeixinJSBridgeReady', tryAutoPlay);
-      if (audio) {
-        audio.removeEventListener('canplay', tryAutoPlay);
-        audio.removeEventListener('loadeddata', tryAutoPlay);
+    const controller = new AbortController();
+    const { signal } = controller;
+    const stopListening = () => controller.abort();
+    const tryPlay = () => {
+      if (audio.paused && !userPausedRef.current && !document.hidden) {
+        void playWithFadeIn();
       }
     };
 
-    const tryAutoPlay = () => {
-      if (unlocked || userPausedRef.current) return;
-      const el = audioRef.current;
-      if (!el) return;
-      if (!el.paused) {
-        unlocked = true;
-        setIsPlaying(true);
-        removeAllListeners();
-        return;
-      }
-      playWithFadeIn().then((ok) => {
-        if (ok) {
-          unlocked = true;
-          removeAllListeners();
-        }
-      });
+    const handleGesture = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('#wedding-music-btn')) return;
+      // Gọi ngay trong pointerup/touchend, trước khi quyền tương tác hết hiệu lực.
+      tryPlay();
     };
 
-    const handleVisibility = () => {
-      if (!document.hidden) {
-        tryAutoPlay();
-      }
-    };
+    const hero = document.getElementById('wedding-hero');
+    if (hero && audio.paused) prepareFirstSwipe(hero, signal);
 
-    const handleGesture = (e: Event) => {
-      if (unlocked || userPausedRef.current) return;
-      const target = e.target as HTMLElement | null;
-      // Không tranh sự kiện với chính nút bật/tắt nhạc
-      if (target?.closest?.('#wedding-music-btn')) return;
-
-      const el = audioRef.current;
-      if (!el) return;
-      if (!el.paused) {
-        unlocked = true;
-        setIsPlaying(true);
-        removeAllListeners();
-        return;
-      }
-
-      // Gọi play() đồng bộ trực tiếp trong từng sự kiện (không khóa giữa touchstart & touchend để iOS/Android nhận ngay)
-      playWithFadeIn().then((ok) => {
-        if (ok) {
-          unlocked = true;
-          removeAllListeners();
-        }
-      });
-    };
-
-    gestureEvents.forEach((evt) => {
-      window.addEventListener(evt, handleGesture, { capture: true, passive: true });
-    });
-    window.addEventListener('pageshow', tryAutoPlay);
-    document.addEventListener('visibilitychange', handleVisibility);
-    document.addEventListener('WeixinJSBridgeReady', tryAutoPlay);
-    if (audio) {
-      audio.addEventListener('canplay', tryAutoPlay);
-      audio.addEventListener('loadeddata', tryAutoPlay);
+    // Không nghe scroll vì thiệp cũng tự cuộn khi khách chưa chạm vào trang.
+    for (const type of ['pointerup', 'touchend', 'mousedown', 'click', 'keydown', 'wheel']) {
+      window.addEventListener(type, handleGesture, { capture: true, passive: true, signal });
     }
+    window.addEventListener('pageshow', tryPlay, { signal });
+    document.addEventListener('visibilitychange', tryPlay, { signal });
+    document.addEventListener('WeixinJSBridgeReady', tryPlay, { signal });
+    audio.addEventListener('canplay', tryPlay, { signal });
+    audio.addEventListener('playing', stopListening, { signal });
 
-    // Thử tự phát ngay lập tức khi vừa vào trang
-    tryAutoPlay();
-
-    return () => {
-      removeAllListeners();
-    };
+    tryPlay();
+    return stopListening;
   }, [playWithFadeIn]);
 
   const togglePlay = () => {

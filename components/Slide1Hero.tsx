@@ -67,6 +67,7 @@ export default function Slide1Hero({
 
   return (
     <section
+      id="wedding-hero"
       ref={sectionRef}
       className="relative w-full flex flex-col items-center justify-center bg-[#FEDBE7] pt-0 pb-0 select-none overflow-x-hidden"
     >
