@@ -17,7 +17,6 @@ export default function BackgroundMusic({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const userPausedRef = useRef(false);
-  const isUnlockingRef = useRef(false);
 
   const clearFade = useCallback(() => {
     if (fadeIntervalRef.current) {
@@ -36,14 +35,14 @@ export default function BackgroundMusic({
 
     clearFade();
     audio.muted = false;
-    audio.volume = 0.25;
+    audio.volume = 0.35;
 
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       return playPromise
         .then(() => {
           setIsPlaying(true);
-          let vol = 0.25;
+          let vol = 0.35;
           const targetVol = 0.75;
           const step = 0.05;
           fadeIntervalRef.current = setInterval(() => {
@@ -56,7 +55,7 @@ export default function BackgroundMusic({
             if (vol >= targetVol) {
               clearFade();
             }
-          }, 70);
+          }, 60);
           return true;
         })
         .catch(() => {
@@ -85,9 +84,11 @@ export default function BackgroundMusic({
     };
   }, [clearFade]);
 
-  // Thử tự động phát ngay khi mở thiệp; bắt toàn bộ thao tác lướt/chạm/nhấn (kể cả touchend trên iOS/Android & wheel/scroll)
+  // Tự động phát tối đa ngay khi mở link (autoPlay + canplay + pageshow + WebView) và mở khóa ngay ở mọi chạm/nhấc tay đầu tiên
   useEffect(() => {
     let unlocked = false;
+    const audio = audioRef.current;
+
     const gestureEvents: (keyof WindowEventMap)[] = [
       'touchstart',
       'touchend',
@@ -100,54 +101,83 @@ export default function BackgroundMusic({
       'scroll',
     ];
 
-    const removeGestureListeners = () => {
+    const removeAllListeners = () => {
       gestureEvents.forEach((evt) => {
         window.removeEventListener(evt, handleGesture, true);
       });
+      window.removeEventListener('pageshow', tryAutoPlay);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('WeixinJSBridgeReady', tryAutoPlay);
+      if (audio) {
+        audio.removeEventListener('canplay', tryAutoPlay);
+        audio.removeEventListener('loadeddata', tryAutoPlay);
+      }
+    };
+
+    const tryAutoPlay = () => {
+      if (unlocked || userPausedRef.current) return;
+      const el = audioRef.current;
+      if (!el) return;
+      if (!el.paused) {
+        unlocked = true;
+        setIsPlaying(true);
+        removeAllListeners();
+        return;
+      }
+      playWithFadeIn().then((ok) => {
+        if (ok) {
+          unlocked = true;
+          removeAllListeners();
+        }
+      });
+    };
+
+    const handleVisibility = () => {
+      if (!document.hidden) {
+        tryAutoPlay();
+      }
     };
 
     const handleGesture = (e: Event) => {
-      if (unlocked || userPausedRef.current || isUnlockingRef.current) return;
+      if (unlocked || userPausedRef.current) return;
       const target = e.target as HTMLElement | null;
       // Không tranh sự kiện với chính nút bật/tắt nhạc
       if (target?.closest?.('#wedding-music-btn')) return;
 
-      const audio = audioRef.current;
-      if (!audio) return;
-      if (!audio.paused) {
+      const el = audioRef.current;
+      if (!el) return;
+      if (!el.paused) {
         unlocked = true;
-        removeGestureListeners();
+        setIsPlaying(true);
+        removeAllListeners();
         return;
       }
 
-      isUnlockingRef.current = true;
-      playWithFadeIn()
-        .then((ok) => {
-          if (ok) {
-            unlocked = true;
-            removeGestureListeners();
-          }
-        })
-        .finally(() => {
-          isUnlockingRef.current = false;
-        });
+      // Gọi play() đồng bộ trực tiếp trong từng sự kiện (không khóa giữa touchstart & touchend để iOS/Android nhận ngay)
+      playWithFadeIn().then((ok) => {
+        if (ok) {
+          unlocked = true;
+          removeAllListeners();
+        }
+      });
     };
 
-    // Đăng ký lắng nghe ngay từ đầu ở pha capture để không bỏ lỡ cú lướt đầu tiên
     gestureEvents.forEach((evt) => {
       window.addEventListener(evt, handleGesture, { capture: true, passive: true });
     });
+    window.addEventListener('pageshow', tryAutoPlay);
+    document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener('WeixinJSBridgeReady', tryAutoPlay);
+    if (audio) {
+      audio.addEventListener('canplay', tryAutoPlay);
+      audio.addEventListener('loadeddata', tryAutoPlay);
+    }
 
-    // Đồng thời thử tự phát ngay khi vừa mở trang
-    playWithFadeIn().then((ok) => {
-      if (ok) {
-        unlocked = true;
-        removeGestureListeners();
-      }
-    });
+    // Thử tự phát ngay lập tức khi vừa vào trang
+    tryAutoPlay();
 
     return () => {
-      removeGestureListeners();
+      removeAllListeners();
     };
   }, [playWithFadeIn]);
 
@@ -169,6 +199,7 @@ export default function BackgroundMusic({
       <audio
         ref={audioRef}
         src={audioUrl}
+        autoPlay
         loop
         preload="auto"
         playsInline
