@@ -14,79 +14,131 @@ export default function BackgroundMusic({
   songTitle = 'Beautiful In White',
 }: BackgroundMusicProps) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const fadeIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const fadeIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const userPausedRef = useRef(false);
 
-  const playWithFadeIn = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
+  const clearFade = useCallback(() => {
     if (fadeIntervalRef.current) {
       clearInterval(fadeIntervalRef.current);
       fadeIntervalRef.current = null;
     }
+  }, []);
 
-    audio.volume = 0;
+  const playWithFadeIn = useCallback((): Promise<boolean> => {
+    const audio = audioRef.current;
+    if (!audio) return Promise.resolve(false);
+
+    clearFade();
+    audio.muted = false;
+    audio.volume = 0.2;
+
     const playPromise = audio.play();
     if (playPromise !== undefined) {
-      playPromise
+      return playPromise
         .then(() => {
           setIsPlaying(true);
-          let vol = 0;
+          let vol = 0.2;
           const targetVol = 0.75;
           const step = 0.05;
           fadeIntervalRef.current = setInterval(() => {
-            if (!audio) return;
-            vol = Math.min(vol + step, targetVol);
-            audio.volume = vol;
-            if (vol >= targetVol) {
-              if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
-              fadeIntervalRef.current = null;
+            if (!audioRef.current || audioRef.current.paused) {
+              clearFade();
+              return;
             }
-          }, 80);
+            vol = Math.min(vol + step, targetVol);
+            audioRef.current.volume = vol;
+            if (vol >= targetVol) {
+              clearFade();
+            }
+          }, 70);
+          return true;
         })
-        .catch((err) => {
-          console.log('Autoplay prevented by browser:', err);
+        .catch(() => {
           setIsPlaying(false);
+          return false;
         });
     }
-  }, []);
+
+    setIsPlaying(true);
+    audio.volume = 0.75;
+    return Promise.resolve(true);
+  }, [clearFade]);
 
   const pauseAudio = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (fadeIntervalRef.current) {
-      clearInterval(fadeIntervalRef.current);
-      fadeIntervalRef.current = null;
-    }
+    clearFade();
     audio.pause();
     setIsPlaying(false);
-  }, []);
+  }, [clearFade]);
 
+  // Dọn dẹp fade timer chỉ khi component unmount
   useEffect(() => {
-    const handleFirstGesture = () => {
-      if (!hasInteracted && audioRef.current && audioRef.current.paused) {
-        setHasInteracted(true);
-        playWithFadeIn();
-      }
+    return () => {
+      clearFade();
+    };
+  }, [clearFade]);
+
+  // Thử tự động phát ngay khi mở thiệp; nếu trình duyệt chặn autoplay thì tự bật ở chạm/nhấn đầu tiên
+  useEffect(() => {
+    let unlocked = false;
+
+    const removeGestureListeners = () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('touchstart', handleFirstGesture);
+      window.removeEventListener('click', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
     };
 
-    window.addEventListener('click', handleFirstGesture, { once: true, passive: true });
-    window.addEventListener('touchstart', handleFirstGesture, { once: true, passive: true });
+    const handleFirstGesture = (e: Event) => {
+      if (unlocked || userPausedRef.current) return;
+      const target = e.target as HTMLElement | null;
+      // Không tranh sự kiện với chính nút bật/tắt nhạc
+      if (target?.closest?.('#wedding-music-btn')) return;
+
+      const audio = audioRef.current;
+      if (!audio) return;
+      if (!audio.paused) {
+        unlocked = true;
+        removeGestureListeners();
+        return;
+      }
+
+      playWithFadeIn().then((ok) => {
+        if (ok) {
+          unlocked = true;
+          removeGestureListeners();
+        }
+      });
+    };
+
+    // Thử phát tự động ngay khi tải trang
+    playWithFadeIn().then((ok) => {
+      if (ok) {
+        unlocked = true;
+      } else {
+        window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+        window.addEventListener('touchstart', handleFirstGesture, { passive: true });
+        window.addEventListener('click', handleFirstGesture, { passive: true });
+        window.addEventListener('keydown', handleFirstGesture, { passive: true });
+      }
+    });
 
     return () => {
-      window.removeEventListener('click', handleFirstGesture);
-      window.removeEventListener('touchstart', handleFirstGesture);
-      if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
+      removeGestureListeners();
     };
-  }, [hasInteracted, playWithFadeIn]);
+  }, [playWithFadeIn]);
 
   const togglePlay = () => {
-    setHasInteracted(true);
-    if (isPlaying) {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!audio.paused) {
+      userPausedRef.current = true;
       pauseAudio();
     } else {
+      userPausedRef.current = false;
       playWithFadeIn();
     }
   };
