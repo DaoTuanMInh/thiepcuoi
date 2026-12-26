@@ -17,6 +17,7 @@ export default function BackgroundMusic({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const userPausedRef = useRef(false);
+  const isUnlockingRef = useRef(false);
 
   const clearFade = useCallback(() => {
     if (fadeIntervalRef.current) {
@@ -28,17 +29,21 @@ export default function BackgroundMusic({
   const playWithFadeIn = useCallback((): Promise<boolean> => {
     const audio = audioRef.current;
     if (!audio) return Promise.resolve(false);
+    if (!audio.paused) {
+      setIsPlaying(true);
+      return Promise.resolve(true);
+    }
 
     clearFade();
     audio.muted = false;
-    audio.volume = 0.2;
+    audio.volume = 0.25;
 
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       return playPromise
         .then(() => {
           setIsPlaying(true);
-          let vol = 0.2;
+          let vol = 0.25;
           const targetVol = 0.75;
           const step = 0.05;
           fadeIntervalRef.current = setInterval(() => {
@@ -80,19 +85,29 @@ export default function BackgroundMusic({
     };
   }, [clearFade]);
 
-  // Thử tự động phát ngay khi mở thiệp; nếu trình duyệt chặn autoplay thì tự bật ở chạm/nhấn đầu tiên
+  // Thử tự động phát ngay khi mở thiệp; bắt toàn bộ thao tác lướt/chạm/nhấn (kể cả touchend trên iOS/Android & wheel/scroll)
   useEffect(() => {
     let unlocked = false;
+    const gestureEvents: (keyof WindowEventMap)[] = [
+      'touchstart',
+      'touchend',
+      'pointerdown',
+      'pointerup',
+      'mousedown',
+      'click',
+      'keydown',
+      'wheel',
+      'scroll',
+    ];
 
     const removeGestureListeners = () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('touchstart', handleFirstGesture);
-      window.removeEventListener('click', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
+      gestureEvents.forEach((evt) => {
+        window.removeEventListener(evt, handleGesture, true);
+      });
     };
 
-    const handleFirstGesture = (e: Event) => {
-      if (unlocked || userPausedRef.current) return;
+    const handleGesture = (e: Event) => {
+      if (unlocked || userPausedRef.current || isUnlockingRef.current) return;
       const target = e.target as HTMLElement | null;
       // Không tranh sự kiện với chính nút bật/tắt nhạc
       if (target?.closest?.('#wedding-music-btn')) return;
@@ -105,23 +120,29 @@ export default function BackgroundMusic({
         return;
       }
 
-      playWithFadeIn().then((ok) => {
-        if (ok) {
-          unlocked = true;
-          removeGestureListeners();
-        }
-      });
+      isUnlockingRef.current = true;
+      playWithFadeIn()
+        .then((ok) => {
+          if (ok) {
+            unlocked = true;
+            removeGestureListeners();
+          }
+        })
+        .finally(() => {
+          isUnlockingRef.current = false;
+        });
     };
 
-    // Thử phát tự động ngay khi tải trang
+    // Đăng ký lắng nghe ngay từ đầu ở pha capture để không bỏ lỡ cú lướt đầu tiên
+    gestureEvents.forEach((evt) => {
+      window.addEventListener(evt, handleGesture, { capture: true, passive: true });
+    });
+
+    // Đồng thời thử tự phát ngay khi vừa mở trang
     playWithFadeIn().then((ok) => {
       if (ok) {
         unlocked = true;
-      } else {
-        window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
-        window.addEventListener('touchstart', handleFirstGesture, { passive: true });
-        window.addEventListener('click', handleFirstGesture, { passive: true });
-        window.addEventListener('keydown', handleFirstGesture, { passive: true });
+        removeGestureListeners();
       }
     });
 
@@ -150,6 +171,7 @@ export default function BackgroundMusic({
         src={audioUrl}
         loop
         preload="auto"
+        playsInline
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
       />
